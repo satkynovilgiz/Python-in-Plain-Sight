@@ -55,6 +55,7 @@ progress{width:100%;accent-color:var(--green)}
 .lesson-layout{display:grid;grid-template-columns:225px minmax(0,735px);gap:clamp(28px,6vw,76px);padding-top:46px}
 .sidebar{border-right:1px solid var(--line);padding-right:20px;align-self:start;position:sticky;top:92px;max-height:calc(100vh - 112px);overflow:auto}
 .lesson-content{min-width:0}
+.lesson-content #notes{min-height:max(240px,calc(100svh - 275px))}
 .lesson-content section{border-top:1px solid var(--line);padding-top:24px;margin:27px 0 34px}
 .section-nav{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.9rem}
 .chapter-list{border-bottom:1px solid var(--line);padding:10px 0}

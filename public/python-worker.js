@@ -15,11 +15,11 @@ self.onmessage = async ({ data: { source, input } }) => {
   const output = [];
   const lines = input ? input.split("\n") : [];
   runtime.setStdin({ stdin: () => lines.shift() ?? null });
-  runtime.setStdout({ batched: (line) => output.push(line) });
-  runtime.setStderr({ batched: (line) => output.push(line) });
   const scope = runtime.toPy({});
   try {
-    await runtime.loadPackagesFromImports(source);
+    await runtime.loadPackagesFromImports(source, { messageCallback: () => {} });
+    runtime.setStdout({ batched: (line) => output.push(line) });
+    runtime.setStderr({ batched: (line) => output.push(line) });
     const result = await runtime.runPythonAsync(source, { globals: scope });
     if (typeof result?.destroy === 'function') result.destroy();
     self.postMessage(output.join('\n') || 'Finished without printed output.');

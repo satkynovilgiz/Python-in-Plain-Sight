@@ -127,7 +127,7 @@ export default function Home() {
     } else if (heading) heading.scrollIntoView();
     else window.scrollTo(0, 0);
     function record() {
-      if (mode === "lookup" || !lesson || location.hash.slice(1).split('/')[1] !== lesson.id) return;
+      if (mode === "lookup" || dialog.current?.open || !lesson || location.hash.slice(1).split('/')[1] !== lesson.id) return;
       const candidates = Array.from(document.querySelectorAll<HTMLElement>('[data-reading-section]'));
       const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       const active = atEnd ? candidates.at(-1) : candidates.findLast(el => el.getBoundingClientRect().top <= anchor + 15) ?? candidates[0];
