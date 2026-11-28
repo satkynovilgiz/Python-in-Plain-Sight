@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+.DS_Store
+
+next-env.d.ts
+*.tsbuildinfo
+python-study-history*.json
+__pycache__/
+*.sqlite3
