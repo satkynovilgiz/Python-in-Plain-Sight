@@ -8,3 +8,6 @@ next-env.d.ts
 python-study-history*.json
 __pycache__/
 *.sqlite3
+
+playwright-report/
+test-results/

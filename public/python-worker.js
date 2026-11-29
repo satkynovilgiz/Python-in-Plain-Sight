@@ -19,6 +19,11 @@ self.onmessage = async ({ data: { source, input, localized, capture } }) => {
     chunks.push(buffer.slice());
     return buffer.length;
   };
+  function readCaptured() {
+    const decoder = new TextDecoder();
+    return chunks.map(chunk => decoder.decode(chunk, { stream: true })).join('') + decoder.decode();
+  }
+  const flush = () => runtime.runPython("__import__('sys').stdout.flush(); __import__('sys').stderr.flush()");
   const lines = input ? input.split("\n") : [];
   runtime.setStdin({ stdin: () => lines.shift() ?? null });
   const scope = runtime.toPy({});
@@ -29,14 +34,18 @@ self.onmessage = async ({ data: { source, input, localized, capture } }) => {
     const result = await runtime.runPythonAsync(source, { globals: scope });
     if (typeof result?.destroy === 'function') result.destroy();
     if (capture) {
-      runtime.runPython("__import__('sys').stdout.flush(); __import__('sys').stderr.flush()");
-      const decoder = new TextDecoder();
-      const raw = chunks.map(chunk => decoder.decode(chunk, { stream: true })).join('') + decoder.decode();
+      flush();
+      const raw = readCaptured();
       if (raw) report('output', raw.replace(/\n$/, ''), raw);
       else report('message', 'Finished without printed output.', '');
     } else if (output.length) report('output', output.join('\n'));
     else report('message', 'Finished without printed output.');
   } catch (error) {
+    if (capture) {
+      try { flush(); } catch { /* Keep the original exception if output cannot be flushed. */ }
+      const raw = readCaptured();
+      if (raw) output.push(raw.replace(/\n$/, ''));
+    }
     report('traceback', [...output, String(error)].join('\n'));
   } finally {
     scope.destroy();

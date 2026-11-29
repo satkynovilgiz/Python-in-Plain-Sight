@@ -8,7 +8,8 @@
     "start": "next start",
     "check:content": "node scripts/check-content.mjs",
     "test:lessons": "node --test tests/*.test.mjs",
-    "test:projects": "python3 -m unittest discover -s tests && python3 public/projects/spending/test_report.py"
+    "test:projects": "python3 -m unittest discover -s tests && python3 public/projects/spending/test_report.py",
+    "test:browser": "playwright test"
   },
   "type": "module",
   "dependencies": {
@@ -20,6 +21,7 @@
   },
   "private": true,
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
