@@ -2,6 +2,8 @@ import type { Language } from '../content/i18n';
 
 const labels: Record<string, string> = {
   meeting_id: 'ID встречи', date: 'Дата', event_type: 'Тип встречи', invited: 'Приглашено',
+  actual: 'Факт', baseline: 'Базовый прогноз', prediction: 'Прогноз модели',
+  baseline_error: 'Ошибка базового', model_error: 'Ошибка модели',
   attendance: 'Пришло', meetings: 'Встречи', average: 'Среднее, чел.',
 };
 

@@ -39,4 +39,5 @@ export const solutionNotes: Record<string, string> = {
   "pandas-lab": "The duplicate test finds no repeated meeting IDs. m04 and m05 are workshops with matching counts, but their different dates and IDs describe separate meetings.",
   "attendance-statistics": "I would report the median of 15 for a typical meeting and mention the 72-person social separately. The broad range is a reason to allow for different event sizes.",
   "sql-pandas": "Only workshop has at least five observed meetings. This condition applies to a group total, so in SQL it belongs in HAVING.",
+  "attendance-model": "The last observed training meeting is m10 with 72 attendees. Its errors on the later meetings are 54, 58, 53, and 55, giving an MAE of 55 people.",
 };

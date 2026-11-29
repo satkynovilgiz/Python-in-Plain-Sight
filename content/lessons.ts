@@ -1,6 +1,7 @@
 import type { Lesson } from './course';
 import { clubCsv, pandasExample, statsExample } from './club-events.ts';
 import { sqlPandasExample, sqlPandasSolution } from './sql-pandas.ts';
+import { experimentOutput, modelExample } from './attendance-model.ts';
 import { expenseSolution } from './expense-route.ts';
 
 function lesson(chapter: number, id: string, topic: string, title: string, goal: string, example: string, output: string, explanation: string[], change: string, task: string, hint: string, solution: string, mistake: string, docs: string, options: Partial<Lesson> = {}): Lesson {
@@ -446,4 +447,19 @@ lesson(6,
   "COUNT(*) can count rows with missing attendance if they were not filtered before grouping.",
   "",
   {"docs": "https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_sql.html"}),
+lesson(7,
+  "attendance-model",
+  "Chronological evaluation and regression",
+  "Can I predict attendance before the meeting starts?",
+  "Compare a simple regression with a training-mean baseline on later meetings.",
+  modelExample,
+  experimentOutput(),
+  ["Fit on meetings before October 6 and hold back the meetings on and after that date. Skip the meeting without a known attendance count. The baseline predicts the mean of training attendance for every later meeting.", "The regression fits a straight line using the number invited before each meeting. The slope is the sum of cross-products of centered values divided by the sum of squared centered invite counts. At the mean invite count, the line predicts the training mean attendance.", "Absolute error is the distance between the prediction and the actual count, measured in people. Average those distances for MAE. Keep full precision until display. A final check-in count is leakage because it is learned after the meeting and reveals attendance."],
+  "Keep the original result. Move the cutoff to 2026-10-09, rerun, and report how many later meetings remain.",
+  "Explain why the comparison uses a training-only mean. Then run a baseline using the last known training attendance and compare its errors on the same four meetings.",
+  "Leave the chronological split fixed. The last row in training has the most recent observed count.",
+  modelExample.replace('baseline_errors = []', 'baseline = training[-1][3]\nbaseline_errors = []').replace('prediction = baseline + slope * (invited - mean_invited)', 'prediction = mean(row[3] for row in training) + slope * (invited - mean_invited)'),
+  "Changing the model after inspecting the same four test outcomes turns the held-out set into feedback for training.",
+  "",
+  {"docs": "https://scikit-learn.org/stable/modules/model_evaluation.html#mean-absolute-error"}),
 ];

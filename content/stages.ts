@@ -15,7 +15,7 @@ export const stages = [
     ru: { title: 'Анализ данных', goal: 'Задайте вопрос о наборе данных и проверьте ответ по исходным записям.', requirements: 'Разобраться со списками, циклами и строками CSV.' },
   },
   {
-    id: 'machine-learning', lessons: [], prerequisites: ['functions', 'tracing'],
+    id: 'machine-learning', lessons: ['attendance-model'], prerequisites: ['functions', 'tracing', 'attendance-statistics', 'sql-pandas'],
     en: { title: 'Machine Learning', goal: 'Build a prediction and measure how it works on later meetings.', requirements: 'Be able to use functions and check results on unfamiliar inputs.' },
     ru: { title: 'Машинное обучение', goal: 'Постройте прогноз и проверьте его на более поздних встречах.', requirements: 'Уметь писать функции и проверять результат на новых данных.' },
   },

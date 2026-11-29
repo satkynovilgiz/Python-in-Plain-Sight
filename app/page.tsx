@@ -6,6 +6,7 @@ import { chapters, first, sections, videos, type Lesson, type Video } from '../c
 import { deeper } from '../content/deeper';
 import { LessonWorkspace } from './LessonWorkspace';
 import { expenseRoute } from '../content/expense-route';
+import { ModelResults } from './ModelResults';
 import { SqlPandas } from './SqlPandas';
 import { AttendanceChart } from './AttendanceChart';
 import { PandasLab } from './PandasLab';
@@ -301,6 +302,7 @@ export default function Home() {
             {lesson.id === 'pandas-lab' && <PandasLab language={language} />}
             {lesson.id === 'attendance-statistics' && <AttendanceChart language={language} />}
             {lesson.id === 'sql-pandas' && <SqlPandas language={language} />}
+            {lesson.id === 'attendance-model' && <ModelResults language={language} />}
             <pre>{lesson.example}</pre>
             {lesson.id === 'join' && <><JoinPicture language={language} draft={study.drafts[lesson.id] ?? lesson.example} /><p><a href={lessonURL(lesson.id, 'practice') + (mode === 'lookup' ? '/lookup' : '')}>{t('Try it in the editor')}</a></p></>}
             {lesson.id === 'lists' && <IndexPicture language={language} />}

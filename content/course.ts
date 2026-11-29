@@ -1,4 +1,4 @@
-export const chapters = ['Getting started', 'Everyday Python', 'Solving problems', 'Working with real data', 'Writing maintainable programs', 'Advanced Python', 'Data Science'];
+export const chapters = ['Getting started', 'Everyday Python', 'Solving problems', 'Working with real data', 'Writing maintainable programs', 'Advanced Python', 'Data Science', 'Machine Learning'];
 export const sections = { watch: 'Tutorial', example: 'Example', explain: 'Explanation', practice: 'Practice', notes: 'Personal note' };
 
 export type Lesson = {

@@ -248,3 +248,4 @@ progress{width:100%;accent-color:var(--green)}
 .attendance-chart svg line{stroke:var(--line)}
 .attendance-chart svg rect{fill:#aaa99e}
 .attendance-chart svg rect[data-highlight=true]{fill:var(--green)}
+.model-metrics{margin-block:12px}

@@ -15,4 +15,5 @@ export const deeper: Record<string, { en: string; ru: string }> = {
   "pandas-lab": {"en": "If two rows disagree on attendance but have the same meeting ID, what should you investigate before deciding which to keep?", "ru": "Если у двух строк один идентификатор, но разная посещаемость, что нужно выяснить, прежде чем выбирать запись?"},
   "attendance-statistics": {"en": "Would you give the same recommendation if the organizer asked about the number of seats needed for every meeting?", "ru": "Как изменится рекомендация, если организатору нужно, чтобы мест хватило на каждой встрече?"},
   "sql-pandas": {"en": "How would you keep event types with no recorded attendance in the result without claiming their average is zero?", "ru": "Как оставить в отчёте тип встречи без известных значений, не выдавая его среднее за ноль?"},
+  "attendance-model": {"en": "How would you compare different choices of inputs without repeatedly tuning against the final test meetings?", "ru": "Как сравнить разные признаки, не подстраивая модель несколько раз под окончательную проверку?"},
 };
