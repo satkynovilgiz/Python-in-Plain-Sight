@@ -6,6 +6,7 @@ import { chapters, first, sections, videos, type Lesson, type Video } from '../c
 import { deeper } from '../content/deeper';
 import { LessonWorkspace } from './LessonWorkspace';
 import { expenseRoute } from '../content/expense-route';
+import { PandasLab } from './PandasLab';
 import { NumPyWeek } from './NumPyWeek';
 import { ExpensePractice } from './ExpensePractice';
 import { stages } from '../content/stages';
@@ -295,6 +296,7 @@ export default function Home() {
         <LessonWorkspace language={language} deeper={deeper[lesson.id]?.[language]} example={<>
           {lesson.id === 'loops' ? <><LoopPicture language={language} code={lesson.example} /><details className="reveal"><summary>{t('Expected output')}</summary><pre>{lesson.output}</pre></details></> : <>
             {lesson.id === 'numpy-arrays' && <NumPyWeek language={language} />}
+            {lesson.id === 'pandas-lab' && <PandasLab language={language} />}
             <pre>{lesson.example}</pre>
             {lesson.id === 'join' && <><JoinPicture language={language} draft={study.drafts[lesson.id] ?? lesson.example} /><p><a href={lessonURL(lesson.id, 'practice') + (mode === 'lookup' ? '/lookup' : '')}>{t('Try it in the editor')}</a></p></>}
             {lesson.id === 'lists' && <IndexPicture language={language} />}

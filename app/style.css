@@ -234,3 +234,11 @@ progress{width:100%;accent-color:var(--green)}
 .data-facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0}
 .data-facts dt{color:var(--muted);font-size:.9rem}
 .data-facts dd{margin:0}
+.data-table-scroll{max-width:100%;min-width:0;overflow-x:auto}
+.study-table{width:100%;border-collapse:collapse;text-align:left;font-size:.87rem}
+.study-table caption{text-align:left;font-weight:650;margin-bottom:6px}
+.study-table th,.study-table td{border-bottom:1px solid var(--line);padding:5px 8px;white-space:nowrap}
+.study-table th{color:var(--muted);font-weight:600}
+.lab-select{margin-top:12px}
+.lab-tables{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:690px){.lab-tables{grid-template-columns:1fr}}

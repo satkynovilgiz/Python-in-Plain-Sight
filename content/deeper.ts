@@ -12,4 +12,5 @@ export const deeper: Record<string, { en: string; ru: string }> = {
     ru: 'Попробуйте объединить пустой список и список из одного элемента. Какое правило о разделителе объясняет оба результата?',
   },
   "numpy-arrays": {"en": "What changes in shape and dtype when you organize the values into two weeks and include a fractional estimate?", "ru": "Как изменятся форма и тип данных, если собрать числа за две недели и добавить дробную оценку?"},
+  "pandas-lab": {"en": "If two rows disagree on attendance but have the same meeting ID, what should you investigate before deciding which to keep?", "ru": "Если у двух строк один идентификатор, но разная посещаемость, что нужно выяснить, прежде чем выбирать запись?"},
 };

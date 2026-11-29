@@ -1,4 +1,5 @@
 import type { Lesson } from './course';
+import { clubCsv, pandasExample } from './club-events.ts';
 import { expenseSolution } from './expense-route.ts';
 
 function lesson(chapter: number, id: string, topic: string, title: string, goal: string, example: string, output: string, explanation: string[], change: string, task: string, hint: string, solution: string, mistake: string, docs: string, options: Partial<Lesson> = {}): Lesson {
@@ -394,4 +395,24 @@ lesson(6,
   "A repeated list has more entries. An elementwise calculation keeps the shape.",
   "",
   {"docs": "https://numpy.org/doc/stable/user/absolute_beginners.html"}),
+lesson(6,
+  "pandas-lab",
+  "pandas tables",
+  "How do I turn club-event rows into a useful table?",
+  "Trace actual synthetic rows from CSV through a grouped, sorted summary.",
+  pandasExample,
+  "Workshops with attendance: 5\nsocial: 33.75 (4 meetings)\nworkshop: 15.40 (5 meetings)\ndiscussion: 11.00 (4 meetings)",
+  ["A DataFrame is a table with named columns. Load the CSV, select the columns you need, and filter by event_type to see only workshops.", "Missing attendance is unknown. dropna(subset=[\"attendance\"]) excludes the unknown workshop while preserving a recorded zero. Group the remaining rows by type and calculate a count and mean.", "To compare all types, return to the full selection and group the observed rows. Sort by descending average, then by type name to break ties. m04 and m05 share several values but have different meeting IDs and dates."],
+  "Choose each operation and compare the visible rows. In the editor, filter for discussion instead of workshop and run it.",
+  "Decide which field identifies a duplicate and explain why. Print the IDs of rows that share a meeting ID, then list the two look-alike meetings without deleting either.",
+  "Use duplicated(subset=[\"meeting_id\"], keep=False). Use meeting_id to select m04 and m05 for comparison.",
+  `from io import StringIO
+import pandas as pd
+
+events = pd.read_csv(StringIO("""${clubCsv}"""))
+print(events.loc[events.duplicated(subset=["meeting_id"], keep=False), "meeting_id"].tolist())
+print(events.loc[events["meeting_id"].isin(["m04", "m05"]), ["meeting_id", "date", "attendance"]].to_string(index=False))`,
+  "Dropping duplicates based on attendance and type alone would erase real meetings.",
+  "",
+  {"docs": "https://pandas.pydata.org/docs/user_guide/10min.html"}),
 ];
