@@ -11,3 +11,21 @@ test('Study desk has one next action and stages show their prerequisites', async
   await expect(page.getByRole('link', { name: 'Самостоятельное программирование на Python' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
 });
+
+test('the reusable lesson layout keeps old section links and offers a deeper question', async ({ page, isMobile }) => {
+  await page.goto('/#lesson/functions/explain');
+  await expect(page.locator('#explain').getByRole('heading', { name: 'How it works' })).toBeVisible();
+  const deeper = page.getByText('Go deeper', { exact: true });
+  await deeper.click();
+  await expect(page.getByText(/Keep calculation and presentation separate/)).toBeVisible();
+  await page.getByRole('link', { name: 'Practice', exact: true }).click();
+  const editor = page.getByRole('textbox', { name: 'Python code' });
+  await editor.fill('print(12)');
+  if (isMobile) {
+    expect(await editor.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(
+      await page.getByRole('button', { name: 'Run', exact: true }).evaluate(element => element.getBoundingClientRect().top));
+  }
+  await page.getByRole('button', { name: 'Run', exact: true }).click();
+  await expect(page.locator('.output')).toHaveText('12', { timeout: 45_000 });
+  await expect(page.locator('.output')).toBeInViewport();
+});

@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Bookmark, Check, ChevronRight, Code2, Search, Terminal, X } from 'lucide-react';
 import { chapters, first, sections, videos, type Lesson, type Video } from '../content/course';
+import { deeper } from '../content/deeper';
+import { LessonWorkspace } from './LessonWorkspace';
 import { stages } from '../content/stages';
 import { rest } from '../content/lessons';
 import { tracebacks } from '../content/tracebacks';
@@ -283,8 +285,7 @@ export default function Home() {
         <nav className="section-nav" aria-label={t('Lesson sections')}>{Object.entries(sections).filter(([key]) => key !== 'watch' || video).map(([key, label]) =>
           <a key={key} href={lessonURL(lesson.id, key as Section) + (mode === "lookup" ? "/lookup" : "")}>{t(label)}</a>)}</nav>
         {video && <section id="watch" data-reading-section><h2>{t('Tutorial')}</h2><VideoPlayer language={language} video={video} /></section>}
-        <section id="example" data-reading-section>
-          <h2>{t('Example')}</h2>
+        <LessonWorkspace language={language} deeper={deeper[lesson.id]?.[language]} example={<>
           {lesson.id === 'loops' ? <><LoopPicture language={language} code={lesson.example} /><details className="reveal"><summary>{t('Expected output')}</summary><pre>{lesson.output}</pre></details></> : <>
             <pre>{lesson.example}</pre>
             {lesson.id === 'join' && <><JoinPicture language={language} draft={study.drafts[lesson.id] ?? lesson.example} /><p><a href={lessonURL(lesson.id, 'practice') + (mode === 'lookup' ? '/lookup' : '')}>{t('Try it in the editor')}</a></p></>}
@@ -294,26 +295,25 @@ export default function Home() {
             {lesson.id === 'iterators' && <GeneratorPicture language={language} />}
             <h3>{t('Expected output')}</h3><pre>{lesson.output}</pre>
           </>}
-        </section>
-        <section id="explain" data-reading-section><h2>{t('How it works')}</h2>{lesson.explanation.map((line, i) => <p key={i}>{line}</p>)}<p className="callout"><strong>{t('Common mistake.')}</strong> {lesson.mistake}</p><a href={lesson.docs} target="_blank" rel="noreferrer">{t('Read the official documentation')}</a>
+        </>} explanation={<>{lesson.explanation.map((line, i) => <p key={i}>{line}</p>)}<p className="callout"><strong>{t('Common mistake.')}</strong> {lesson.mistake}</p><a href={lesson.docs} target="_blank" rel="noreferrer">{t('Read the official documentation')}</a>
           {projectConnections.filter(connection => connection.lesson === lesson.id).map(connection =>
             <p className="project-revisit" key={connection.anchor}><a href={`#project/${connection.project}/${connection.anchor}`}>
               {t('Used in this project')} · {connection[language].title}
             </a></p>)}
-        </section>
-        <section id="practice" data-reading-section><h2>{t('Practice')}</h2><p>{lesson.change}</p>
+        </>} coding={<><p>{lesson.change}</p>
           {lesson.terminal ? <><p>{t('Run this example in a local terminal.')}</p><pre>{lesson.terminal}</pre></> : <>
             {lesson.stdin !== undefined && <label className="input-label">{t('Program input')} <textarea value={input[lesson.id] ?? lesson.stdin} onChange={event => setInput({ ...input, [lesson.id]: event.target.value })} /></label>}
             {editor(lesson, lesson.id, ['strings', 'loops', 'functions'].includes(lesson.id))}
           </>}
           {['variables', 'loops', 'csv', 'tests'].includes(lesson.id) && <p className="project-revisit"><a href="#project/spending">{t('Revisit the spending report')}</a>. {t({ variables: 'Calculate a subtotal in cents before working with a collection.', loops: 'Replace one calculation per expense with a running total.', csv: 'Read the expenses from a file so you can change the inputs independently.', tests: 'Check that repeat categories and empty input produce the right totals.' }[lesson.id] ?? '')}</p>}
+        </>} exercise={<>
           <div className="exercise-heading"><h3>{t('Your turn')}</h3><button type="button" className="button secondary"
             aria-pressed={study.practiceAgain.includes(lesson.id)} onClick={() => toggle('practiceAgain', lesson.id)}>
             {t(study.practiceAgain.includes(lesson.id) ? 'Saved for practice' : 'Save for practice')}
           </button></div><p>{lesson.task}</p>
           <details className="reveal"><summary>{t('Show hint')}</summary><p>{lesson.hint}</p></details>
           <details className="reveal"><summary>{t('Show worked solution')}</summary><pre>{lesson.solution}</pre><p>{language === "ru" ? ruLessons[lesson.id].solutionNote : solutionNotes[lesson.id]}</p>{!lesson.terminal && <button className="button secondary" onClick={() => save({ drafts: { ...current.current.drafts, [lesson.id]: lesson.solution } })}>{t('Load solution in editor')}</button>}</details>
-        </section>
+        </>} />
         <section id="notes" data-reading-section><h2>{t('Personal note')}</h2><p><a href={notebookURL(lesson.id)}>{t("Quick reference")}</a> · {lesson.topic}</p>{personal('lesson:' + lesson.id)}</section>
         <div className="lesson-actions"><button className="button secondary" aria-pressed={study.done.includes(lesson.id)} onClick={() => toggle('done', lesson.id)}><Check size={17} />{study.done.includes(lesson.id) ? t('Completed') : t('Mark complete')}</button>{next && <a className="button solid" href={lessonURL(next.id)}>{t('Next lesson')}</a>}</div>
       </article>

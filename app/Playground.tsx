@@ -16,6 +16,8 @@ export function Playground({ initial, code, update, input = '', language, predic
   const [prediction, setPrediction] = useState('');
   const [guess, setGuess] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  const resultPanel = useRef<HTMLDivElement>(null);
+  const playground = useRef<HTMLDivElement>(null);
   const worker = useRef<Worker | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => {
@@ -42,6 +44,9 @@ export function Playground({ initial, code, update, input = '', language, predic
           clearTimeout(timer.current);
           setOutput(data);
           setRunning(false);
+          if (matchMedia('(max-width: 650px)').matches && playground.current?.contains(document.activeElement)) {
+            requestAnimationFrame(() => resultPanel.current?.scrollIntoView({ block: 'nearest' }));
+          }
         };
       }
       timer.current = setTimeout(() => stop('The run timed out. Check for a long loop or a slow connection.'), 60000);
@@ -58,7 +63,7 @@ export function Playground({ initial, code, update, input = '', language, predic
       </label>
       <p>{language === 'ru' ? 'Запустите код ниже, чтобы сравнить вывод с прогнозом. Можно свернуть прогноз и запустить код без сравнения.' : 'Run the code below to compare. You can close the prediction and run the code on its own.'}</p>
     </details>}
-    <div className="playground">
+    <div className="playground" ref={playground}>
     <div className="editor-bar"><span><Code2 size={17} /> main.py</span><div>
       <button type="button" onClick={() => { stop(''); update(initial); }}><RotateCcw size={14} /> {t('Reset')}</button>
       {running && <button type="button" onClick={() => stop('Run stopped.')}><Square size={14} /> {t('Stop')}</button>}
@@ -69,7 +74,7 @@ export function Playground({ initial, code, update, input = '', language, predic
         if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); run(); }
       }} />
     <div className="output-label">{t('Output')}</div>
-    <div role="status">
+    <div role="status" ref={resultPanel}>
       <pre className="output" lang={output.status === 'traceback' ? 'en' : undefined}>
         {output.status === 'message' ? t(output.text || 'Run the code to see its output.') : output.text}
       </pre>

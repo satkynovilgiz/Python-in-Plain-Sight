@@ -1,0 +1,14 @@
+export const deeper: Record<string, { en: string; ru: string }> = {
+  lists: {
+    en: 'A slice makes a new list that contains references to the same objects. What would happen if an item were itself a list and you appended to that inner list?',
+    ru: 'Срез создаёт новый список со ссылками на те же объекты. Что произойдёт, если один элемент — тоже список и вы добавите значение во внутренний список?',
+  },
+  functions: {
+    en: 'Keep calculation and presentation separate. How would you test double if it printed its answer instead of returning it?',
+    ru: 'Разделяйте вычисление и вывод. Как бы вы проверили double, если бы функция печатала результат вместо того, чтобы его вернуть?',
+  },
+  join: {
+    en: 'Try joining an empty list and a one-item list. What rule about separators explains both results?',
+    ru: 'Попробуйте объединить пустой список и список из одного элемента. Какое правило о разделителе объясняет оба результата?',
+  },
+};

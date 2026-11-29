@@ -221,3 +221,9 @@ progress{width:100%;accent-color:var(--green)}
 .study-path svg{flex:none}
 .stage-done{color:var(--muted)}
 @media(max-width:650px){.study-path ol{grid-template-columns:1fr 1fr}}
+.deeper{margin-top:14px}
+@media(max-width:650px){
+  .playground{display:flex;flex-direction:column}
+  .playground textarea{order:-1;max-height:48vh}
+  .playground .editor-bar{position:relative}
+}
