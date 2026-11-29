@@ -42,6 +42,16 @@ def complete(db, task_id):
         print(f"No open assignment with ID {task_id}")
 
 
+def list_open(db, before=None):
+    query = "SELECT id, title, due FROM assignments WHERE done = 0"
+    parameters = ()
+    if before is not None:
+        query += " AND due < ?"
+        parameters = (before,)
+    for task_id, title, due in db.execute(query + " ORDER BY due, id", parameters):
+        print(f"{task_id}. {title} ({due})")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Track assignments in a SQLite database.")
     parser.add_argument("database")
@@ -49,6 +59,8 @@ def main():
     commands.add_parser("list", help="List unfinished assignments.")
     commands.add_parser("import", help="Import assignments from CSV.").add_argument("csv")
     commands.add_parser("done", help="Complete an assignment.").add_argument("id", type=int)
+    overdue = commands.add_parser("overdue", help="List unfinished assignments due before today.")
+    overdue.add_argument("--as-of", default=date.today().isoformat(), help="Override today with a fixed YYYY-MM-DD date.")
     add = commands.add_parser("add", help="Add one assignment.")
     add.add_argument("title", help="Put multiword titles in quotes.")
     add.add_argument("due", help="Due date in YYYY-MM-DD format.")
@@ -62,10 +74,9 @@ def main():
                 "done INTEGER NOT NULL DEFAULT 0, UNIQUE(title, due))"
             )
             if args.action == "list":
-                for task_id, title, due in db.execute(
-                    "SELECT id, title, due FROM assignments WHERE done = 0 ORDER BY due, id"
-                ):
-                    print(f"{task_id}. {title} ({due})")
+                list_open(db)
+            elif args.action == "overdue":
+                list_open(db, before=parse_date(args.as_of))
             elif args.action == "import":
                 import_assignments(db, args.csv)
             elif args.action == "done":

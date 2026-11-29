@@ -31,4 +31,24 @@ export const projectWalkthroughs = [
     output: 'Added 1 new assignment\n1. Read Python notes (2026-12-01)',
     files: ['solution.py'],
   },
+  {
+    project: 'planner', id: 'overdue-week',
+    en: {
+      title: 'Check a school week for overdue work',
+      explanation: 'Start with a fresh demo-week.sqlite3 file. With December 2 as today, the December 1 assignment is overdue. The December 2 assignment is due today, so the strictly earlier comparison excludes it.',
+      result: 'The first overdue command prints assignment 1. After done 1, the last command prints nothing. Omit --as-of to use today on your computer.',
+    },
+    ru: {
+      title: 'Проверьте просроченные задания на неделе',
+      explanation: 'Начните с нового файла demo-week.sqlite3. Пусть сегодня 2 декабря. Срок первого задания был 1 декабря, поэтому оно просрочено. Второе нужно сдать сегодня, а команда ищет только сроки строго раньше сегодняшней даты.',
+      result: 'Первая команда overdue покажет задание 1. После done 1 последняя команда ничего не выведет. Без --as-of используется текущая дата компьютера.',
+    },
+    commands: `python3 solution.py demo-week.sqlite3 add "Read Python notes" 2026-12-01
+python3 solution.py demo-week.sqlite3 add "Submit CSV lab" 2026-12-02
+python3 solution.py demo-week.sqlite3 overdue --as-of 2026-12-02
+python3 solution.py demo-week.sqlite3 done 1
+python3 solution.py demo-week.sqlite3 overdue --as-of 2026-12-02`,
+    output: 'Added 1 new assignment\nAdded 1 new assignment\n1. Read Python notes (2026-12-01)\nCompleted assignment 1',
+    files: ['solution.py'],
+  },
 ];

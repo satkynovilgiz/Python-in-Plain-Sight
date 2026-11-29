@@ -38,3 +38,14 @@ class Planner(unittest.TestCase):
         self.assertIn("Imported 0 new assignments", self.run_cli("import", PROJECT / "assignments.csv").stdout)
         self.assertNotIn("Existing assignment", self.run_cli("list").stdout)
         self.assertIn("Added 1", self.run_cli("add", "New assignment", "2026-12-08").stdout)
+
+    def test_overdue_excludes_today_and_completed(self):
+        self.run_cli("add", "Yesterday", "2026-12-01")
+        self.run_cli("add", "Today", "2026-12-02")
+        self.run_cli("add", "Tomorrow", "2026-12-03")
+        command = ("overdue", "--as-of", "2026-12-02")
+        self.assertEqual(self.run_cli(*command).stdout.strip(), "1. Yesterday (2026-12-01)")
+        self.run_cli("done", "1")
+        self.assertEqual(self.run_cli(*command).stdout, "")
+        invalid = self.run_cli("overdue", "--as-of", "2026-12-99", check=False)
+        self.assertIn("Invalid date", invalid.stderr)
