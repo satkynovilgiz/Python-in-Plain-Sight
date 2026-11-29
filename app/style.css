@@ -231,3 +231,6 @@ progress{width:100%;accent-color:var(--green)}
 .foundation-step p{margin-bottom:5px;color:var(--muted)}
 .foundation-step pre{margin-bottom:0}
 .expense-practice{margin-block:14px}
+.data-facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0}
+.data-facts dt{color:var(--muted);font-size:.9rem}
+.data-facts dd{margin:0}

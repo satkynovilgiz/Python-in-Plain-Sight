@@ -11,4 +11,5 @@ export const deeper: Record<string, { en: string; ru: string }> = {
     en: 'Try joining an empty list and a one-item list. What rule about separators explains both results?',
     ru: 'Попробуйте объединить пустой список и список из одного элемента. Какое правило о разделителе объясняет оба результата?',
   },
+  "numpy-arrays": {"en": "What changes in shape and dtype when you organize the values into two weeks and include a fractional estimate?", "ru": "Как изменятся форма и тип данных, если собрать числа за две недели и добавить дробную оценку?"},
 };

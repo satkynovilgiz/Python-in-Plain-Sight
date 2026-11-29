@@ -1,7 +1,7 @@
 export type Language = 'en' | 'ru';
 export const languageKey = 'python-in-plain-sight-language';
 
-export const ruChapters = ['Первые шаги', 'Python на каждый день', 'Решение задач', 'Работа с данными', 'Поддерживаемый код', 'Продвинутый Python'];
+export const ruChapters = ['Первые шаги', 'Python на каждый день', 'Решение задач', 'Работа с данными', 'Поддерживаемый код', 'Продвинутый Python', 'Анализ данных'];
 
 export const ruInterface: Record<string, string> = {
   'Main navigation': 'Основная навигация', 'Learn': 'Уроки', 'Tutorials': 'Видео', 'Notes': 'Заметки', 'Projects': 'Проекты',

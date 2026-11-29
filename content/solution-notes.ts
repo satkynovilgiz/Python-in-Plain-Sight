@@ -35,4 +35,5 @@ export const solutionNotes: Record<string, string> = {
   async: 'The waits can overlap. gather returns [9, 16] in the order the coroutines were passed in.',
   concurrency: 'The process pool applies cube to 2, 3, and 4. map preserves that order, so the last result is 64.',
   profiling: 'There are 500 even numbers from 0 through 998. The generator supplies one 1 per match.',
+  "numpy-arrays": "Doubling the elements returns a new array. The totals are 8 and 16.",
 };

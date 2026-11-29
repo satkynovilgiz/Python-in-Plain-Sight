@@ -6,6 +6,7 @@ import { chapters, first, sections, videos, type Lesson, type Video } from '../c
 import { deeper } from '../content/deeper';
 import { LessonWorkspace } from './LessonWorkspace';
 import { expenseRoute } from '../content/expense-route';
+import { NumPyWeek } from './NumPyWeek';
 import { ExpensePractice } from './ExpensePractice';
 import { stages } from '../content/stages';
 import { rest } from '../content/lessons';
@@ -293,6 +294,7 @@ export default function Home() {
         {video && <section id="watch" data-reading-section><h2>{t('Tutorial')}</h2><VideoPlayer language={language} video={video} /></section>}
         <LessonWorkspace language={language} deeper={deeper[lesson.id]?.[language]} example={<>
           {lesson.id === 'loops' ? <><LoopPicture language={language} code={lesson.example} /><details className="reveal"><summary>{t('Expected output')}</summary><pre>{lesson.output}</pre></details></> : <>
+            {lesson.id === 'numpy-arrays' && <NumPyWeek language={language} />}
             <pre>{lesson.example}</pre>
             {lesson.id === 'join' && <><JoinPicture language={language} draft={study.drafts[lesson.id] ?? lesson.example} /><p><a href={lessonURL(lesson.id, 'practice') + (mode === 'lookup' ? '/lookup' : '')}>{t('Try it in the editor')}</a></p></>}
             {lesson.id === 'lists' && <IndexPicture language={language} />}
@@ -309,7 +311,7 @@ export default function Home() {
         </>} coding={<><p>{lesson.change}</p>
           {lesson.terminal ? <><p>{t('Run this example in a local terminal.')}</p><pre>{lesson.terminal}</pre></> : <>
             {lesson.stdin !== undefined && <label className="input-label">{t('Program input')} <textarea value={input[lesson.id] ?? lesson.stdin} onChange={event => setInput({ ...input, [lesson.id]: event.target.value })} /></label>}
-            {editor(lesson, lesson.id, ['strings', 'loops', 'functions'].includes(lesson.id))}
+            {editor(lesson, lesson.id, ['strings', 'loops', 'functions', 'numpy-arrays'].includes(lesson.id))}
           </>}
           {['variables', 'loops', 'csv', 'tests'].includes(lesson.id) && <p className="project-revisit"><a href="#project/spending">{t('Revisit the spending report')}</a>. {t({ variables: 'Calculate a subtotal in cents before working with a collection.', loops: 'Replace one calculation per expense with a running total.', csv: 'Read the expenses from a file so you can change the inputs independently.', tests: 'Check that repeat categories and empty input produce the right totals.' }[lesson.id] ?? '')}</p>}
         </>} exercise={<>

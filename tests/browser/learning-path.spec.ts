@@ -29,3 +29,11 @@ test('the reusable lesson layout keeps old section links and offers a deeper que
   await expect(page.locator('.output')).toHaveText('12', { timeout: 45_000 });
   await expect(page.locator('.output')).toBeInViewport();
 });
+
+test('NumPy compares list repetition and array multiplication in Python', async ({ page }) => {
+  await page.goto('/#lesson/numpy-arrays/practice');
+  await page.getByText('Predict the output', { exact: true }).click();
+  await page.getByRole('textbox', { name: 'What will this code print?' }).fill('[2, 3, 2, 3]\n[4, 6]');
+  await page.getByRole('button', { name: 'Run', exact: true }).click();
+  await expect(page.locator('.output-comparison')).toContainText('Your prediction matches', { timeout: 55_000 });
+});
