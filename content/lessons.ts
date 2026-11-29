@@ -58,12 +58,22 @@ print(supplies[1:3])`,"notebook\n['pen', 'folder']",[
 'Brackets create a list, which keeps items in order and allows edits. Index 0 is the first position and index -1 is the last.',
 'A slice uses a start and an exclusive stop. [1:3] copies the items at indices 1 and 2 into a new list. An omitted stop goes to the end. append adds an item to the existing list.' ],
 'Replace the slice with supplies[-2:] and compare the results.','Print the first two names from ["Lina", "Sam", "Jo"].','Omit the start and stop at index 2.','names = ["Lina", "Sam", "Jo"]\nprint(names[:2])','supplies[3] raises IndexError. A three-item list ends at index 2.','tutorial/introduction.html#lists'),
-lesson(1,'loops','for and while loops','How do I add each expense to a running total?','Add three expenses in order and see each intermediate balance.',
-`expenses = [450, 200, 125]
+lesson(1,'copying','Assignment and shallow copies','Why does a change to b show up in a?','Append a string through b and see when a changes too.',
+`a = ["notebook", "pen"]
+b = a
+b.append("folder")
+print(a)
+print(b)`,"['notebook', 'pen', 'folder']\n['notebook', 'pen', 'folder']",[
+'The assignment b = a gives the same list another name. Both names refer to the same object. b.append("folder") adds an item to that object, so a sees it too.',
+'a.copy() creates a new list containing the same items. If b refers to the copy, append changes only b. This is called a shallow copy: nested lists, if present, can still be shared.' ],
+'Replace b = a with b = a.copy() and compare the two lines.','Copy ["tea", "water"]. Add "juice" only to the copy and print both lists.','Call .copy() before append().',
+'drinks = ["tea", "water"]\nbackup = drinks.copy()\nbackup.append("juice")\nprint(drinks)\nprint(backup)','Assignment alone does not copy a list.','tutorial/datastructures.html#more-on-lists',{aliases:'copy list shallow copy assignment alias reference mutation'}),
+lesson(1,'loops','for and while loops','How do I add each expense to a running total?','Add expenses of 12, 8, and 5. Track the balance after each expense.',
+`expenses = [12, 8, 5]
 total = 0
 for expense in expenses:
     total = total + expense
-    print(total)`,'450\n650\n775',[
+    print(total)`,'12\n20\n25',[
 'for assigns the next item to expense on each pass. The expression on the right reads the previous total, adds the current expense, then stores the new total at the same name.',
 'The indented print runs once for each expense. Moving it outside the loop prints only the final balance. A while loop repeats while its condition is true, so its body usually needs to change a value used in that condition.' ],
 'Add a fourth expense and predict the final total.','Use a while loop to count down from 3 to 1.','Decrease the number by 1 after printing.','remaining = 3\nwhile remaining > 0:\n    print(remaining)\n    remaining = remaining - 1','Setting total = 0 inside the loop discards the running balance each time.','tutorial/controlflow.html#for-statements'),
@@ -90,7 +100,7 @@ print(f"I packed: {supplies_text}")`,'I packed: notebook, pen, folder',[
 'The string ", " contains two characters, a comma and a space. Calling its join method inserts those two characters between adjacent items. It adds nothing before the first item or after the last.',
 'join() returns a new string. supplies still refers to the original list, which you can loop over or edit later.',
 'Saving the return value in supplies_text gives the formatted version a useful name. You can inspect it, print it again, or include it in another message without joining the list a second time. The f-string inserts it where the braces appear.' ],
-'Change ", " to " / " and run again.','Combine ["Monday", "Wednesday", "Friday"] using " | " and print a line beginning Meetings:.','Call join on the separator string.','days = ["Monday", "Wednesday", "Friday"]\nday_text = " | ".join(days)\nprint(f"Meetings: {day_text}")','The method belongs to the separator. Every item in the list must already be a string.','library/stdtypes.html#str.join',{aliases:'combine list into text list to string concatenate separator how do i put commas between items in a list'}),
+'Change ", " to " / ". Predict the output before running, then compare.','Combine ["Monday", "Wednesday", "Friday"] using " | " and print a line beginning Meetings:.','Call join on the separator string.','days = ["Monday", "Wednesday", "Friday"]\nday_text = " | ".join(days)\nprint(f"Meetings: {day_text}")','The method belongs to the separator. Every item in the list must already be a string.','library/stdtypes.html#str.join',{aliases:'combine list into text turn a list into text list to string concatenate separator how do i put commas between items in a list'}),
 lesson(1,'collections','Tuples, sets and dictionaries','Which collection fits the information I have?','Use a tuple for a meeting slot, a set for unique names, and a dictionary for counts.',
 `slot = ("Monday", 16)
 members = {"Sam", "Jo", "Sam"}

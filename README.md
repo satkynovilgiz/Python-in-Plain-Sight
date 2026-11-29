@@ -1,6 +1,6 @@
 # Python in Plain Sight
 
-A personal Python study website built with Next.js App Router and TypeScript. The English course, reference notes, and guided projects are bundled with the site.
+A personal Python study website built with Next.js App Router and TypeScript. The English and Russian lessons, reference notes, and guided projects are bundled with the site.
 
 ## Run locally
 
@@ -15,4 +15,6 @@ Open http://localhost:3000. Use `npm run build` followed by `npm start` to run t
 
 The browser editor loads Pyodide into a Web Worker on the first run. The runtime CDN and Harvard’s tutorial players require internet access. Written lessons, notes, and example source remain available if a player cannot load.
 
-Study history lives in this browser’s local storage. Export or import it from the footer. Keep exported study files outside the repository.
+The EN / RU switch remembers your choice in the browser. Both languages share the same lesson links and study history, including bookmarks, code drafts, and personal notes. Export or import it from the footer. Keep exported study files outside the repository.
+
+The list illustration loads WebGL when it comes into view. If WebGL is unavailable, an HTML diagram keeps the labels and controls available.

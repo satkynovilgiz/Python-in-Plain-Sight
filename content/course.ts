@@ -10,7 +10,7 @@ export type Lesson = {
 
 const docs = 'https://docs.python.org/3/';
 export const first: Lesson = {
-  id: 'first-script', chapter: 0, title: 'Write your first Python script', topic: 'print()',
+  id: 'first-script', chapter: 0, title: 'How do I write my first Python script?', topic: 'print()',
   goal: 'Make Python display a message, then save and run the same instructions as a script.',
   example: '# My first Python script\nprint("Hello, Python!")', output: 'Hello, Python!',
   explanation: [
