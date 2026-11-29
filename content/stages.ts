@@ -10,7 +10,7 @@ export const stages = [
     ru: { title: 'Самостоятельное программирование на Python', goal: 'Разбейте новую задачу на шаги, обработайте входные данные и проверьте результат.', requirements: 'Уметь перебирать коллекцию и возвращать значение из функции.' },
   },
   {
-    id: 'data-science', lessons: ['numpy-arrays', 'pandas-lab'], prerequisites: ['lists', 'loops', 'csv'],
+    id: 'data-science', lessons: ['numpy-arrays', 'pandas-lab', 'attendance-statistics'], prerequisites: ['lists', 'loops', 'csv'],
     en: { title: 'Data Science', goal: 'Ask a question about a dataset and check your answer against the records.', requirements: 'Be comfortable with lists, loops, and rows in a CSV file.' },
     ru: { title: 'Анализ данных', goal: 'Задайте вопрос о наборе данных и проверьте ответ по исходным записям.', requirements: 'Разобраться со списками, циклами и строками CSV.' },
   },

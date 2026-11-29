@@ -17,3 +17,11 @@ test('each pandas lab view reflects the rows selected and grouped', () => {
   assert(!pandasSteps[3].rows.some(row => row.includes(null)));
   assert.deepEqual(pandasSteps.at(-1).rows, [['social', 4, 33.75], ['workshop', 5, 15.4], ['discussion', 4, 11]]);
 });
+
+test('large meeting changes the mean and range but leaves the median', async () => {
+  const { attendanceSummary } = await import('../content/club-events.ts');
+  const full = attendanceSummary(true);
+  const ordinary = attendanceSummary(false);
+  assert.deepEqual([full.rows.length, full.mean.toFixed(2), full.median, full.range], [13, '19.69', 15, 63]);
+  assert.deepEqual([ordinary.rows.length, ordinary.mean.toFixed(2), ordinary.median, ordinary.range], [12, '15.33', 15, 15]);
+});

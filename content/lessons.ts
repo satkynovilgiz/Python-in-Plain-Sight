@@ -1,5 +1,5 @@
 import type { Lesson } from './course';
-import { clubCsv, pandasExample } from './club-events.ts';
+import { clubCsv, pandasExample, statsExample } from './club-events.ts';
 import { expenseSolution } from './expense-route.ts';
 
 function lesson(chapter: number, id: string, topic: string, title: string, goal: string, example: string, output: string, explanation: string[], change: string, task: string, hint: string, solution: string, mistake: string, docs: string, options: Partial<Lesson> = {}): Lesson {
@@ -415,4 +415,19 @@ print(events.loc[events["meeting_id"].isin(["m04", "m05"]), ["meeting_id", "date
   "Dropping duplicates based on attendance and type alone would erase real meetings.",
   "",
   {"docs": "https://pandas.pydata.org/docs/user_guide/10min.html"}),
+lesson(6,
+  "attendance-statistics",
+  "Mean, median, and spread",
+  "What was typical attendance at a club meeting?",
+  "Compare two measures of typical attendance and see how one large meeting affects the answer.",
+  statsExample,
+  "Mean: 19.69 people\nMedian: 15.00 people\nRange: 63 people",
+  ["Exclude the meeting without a recorded count. The mean divides the total number of attendees by the number of observed meetings. The median is the middle of the ordered counts, or the average of the two middle counts if there are an even number.", "Range is the largest count minus the smallest. The meeting m10 had 72 attendees. Hide it and compare the mean, median and range on the same chart scale.", "The mean moves from 19.69 to 15.33 people and the median stays at 15. Confirm why the large meeting occurred before deciding whether it belongs in a report."],
+  "Change include_large to False and compare the printed statistics with the chart.",
+  "Choose a statistic for a club organizer planning seats for an ordinary meeting. Explain what it captures, what gets lost, and when to plan separately for a large event.",
+  "Compare the change in mean with the change in median. A typical value alone cannot describe the busiest meeting.",
+  statsExample.replace('include_large = True', 'include_large = False'),
+  "Treating an unrecorded meeting as zero pulls the mean down and makes an assumption unsupported by the data.",
+  "",
+  {"docs": "https://docs.python.org/3/library/statistics.html"}),
 ];

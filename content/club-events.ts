@@ -65,3 +65,31 @@ ${steps.map(step => step.code).join('\n')}
 print("Workshops with attendance:", len(observed))
 for row in ranked.itertuples(index=False):
     print(f"{row.event_type}: {row.average:.2f} (${'{'}row.meetings} meetings)")`;
+
+export const largeMeeting = 'm10';
+
+export function attendanceSummary(includeLarge: boolean) {
+  const rows = clubEvents.filter(hasAttendance).filter(row => includeLarge || row.meeting_id !== largeMeeting);
+  const values = rows.map(row => row.attendance).sort((a, b) => a - b);
+  return {
+    rows,
+    mean: values.reduce((sum, value) => sum + value, 0) / values.length,
+    median: (values[Math.floor((values.length - 1) / 2)] + values[Math.floor(values.length / 2)]) / 2,
+    range: values[values.length - 1] - values[0],
+  };
+}
+
+export const statsExample = `from csv import DictReader
+from io import StringIO
+from statistics import mean, median
+
+include_large = True
+club_csv = """${clubCsv}"""
+rows = DictReader(StringIO(club_csv))
+counts = [
+    int(row["attendance"]) for row in rows
+    if row["attendance"] and (include_large or row["meeting_id"] != "m10")
+]
+print(f"Mean: {mean(counts):.2f} people")
+print(f"Median: {median(counts):.2f} people")
+print(f"Range: {max(counts) - min(counts)} people")`;

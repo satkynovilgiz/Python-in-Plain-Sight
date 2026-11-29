@@ -37,4 +37,5 @@ export const solutionNotes: Record<string, string> = {
   profiling: 'There are 500 even numbers from 0 through 998. The generator supplies one 1 per match.',
   "numpy-arrays": "Doubling the elements returns a new array. The totals are 8 and 16.",
   "pandas-lab": "The duplicate test finds no repeated meeting IDs. m04 and m05 are workshops with matching counts, but their different dates and IDs describe separate meetings.",
+  "attendance-statistics": "I would report the median of 15 for a typical meeting and mention the 72-person social separately. The broad range is a reason to allow for different event sizes.",
 };

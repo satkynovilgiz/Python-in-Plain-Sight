@@ -242,3 +242,9 @@ progress{width:100%;accent-color:var(--green)}
 .lab-select{margin-top:12px}
 .lab-tables{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:690px){.lab-tables{grid-template-columns:1fr}}
+.attendance-chart .data-facts{margin:9px 0}
+.attendance-chart svg{display:block;width:100%;min-width:455px;color:var(--ink);font:12px Inter,system-ui,sans-serif}
+.attendance-chart svg text{fill:currentColor}
+.attendance-chart svg line{stroke:var(--line)}
+.attendance-chart svg rect{fill:#aaa99e}
+.attendance-chart svg rect[data-highlight=true]{fill:var(--green)}
