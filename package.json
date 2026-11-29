@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "check:content": "node scripts/check-content.mjs",
+    "test:lessons": "node --test tests/*.test.mjs",
+    "test:projects": "python3 -m unittest discover -s tests && python3 public/projects/spending/test_report.py"
   },
   "type": "module",
   "dependencies": {
