@@ -61,6 +61,8 @@ export const ruInterface: Record<string, string> = {
   'Run stopped.': 'Выполнение остановлено.',
   'Python could not load. Check your connection and try again.': 'Не удалось загрузить Python. Проверьте подключение и попробуйте снова.',
   'Finished without printed output.': 'Код выполнен. Ничего не выведено.',
+  'Write your first Python script': 'Напишите свой первый скрипт на Python',
+  'Learning path': 'Путь обучения', 'Prerequisites': 'Что нужно знать заранее', 'Lessons in this stage': 'Уроки этапа',
   'Practice again': 'Повторить упражнения', 'Save for practice': 'Отложить для практики',
   'Saved for practice': 'Отложено для практики', 'Remove': 'Убрать', 'Remove from Practice again': 'Убрать из повторения',
   'Used in this project': 'Применение в проекте', 'Return to the lesson': 'Вернуться к уроку',

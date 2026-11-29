@@ -212,3 +212,12 @@ progress{width:100%;accent-color:var(--green)}
 .practice-shelf{margin-block:16px;padding:0 14px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .shelf-entry{padding-block:8px}
 .shelf-entry+.shelf-entry{border-top:1px solid var(--line)}
+.study-session{max-width:54rem;padding:clamp(20px,5vw,42px);border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.study-session h2{font-size:clamp(1.65rem,4vw,2.65rem);overflow-wrap:anywhere}
+.study-session .button{margin-top:4px}
+.study-path{max-width:54rem;margin-block:24px}
+.study-path ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);padding:0;margin:0;list-style:none}
+.study-path a{height:100%;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:12px 9px;text-decoration:none;line-height:1.3;overflow-wrap:anywhere}
+.study-path svg{flex:none}
+.stage-done{color:var(--muted)}
+@media(max-width:650px){.study-path ol{grid-template-columns:1fr 1fr}}

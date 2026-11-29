@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, Bookmark, Check, ChevronRight, Code2, FolderOpen, Search, Terminal, X } from 'lucide-react';
+import { Bookmark, Check, ChevronRight, Code2, Search, Terminal, X } from 'lucide-react';
 import { chapters, first, sections, videos, type Lesson, type Video } from '../content/course';
+import { stages } from '../content/stages';
 import { rest } from '../content/lessons';
 import { tracebacks } from '../content/tracebacks';
 import { projectConnections } from '../content/project-connections';
@@ -93,6 +94,7 @@ export default function Home() {
   const switchAnchor = useRef<Position | undefined>(undefined);
   const restoreOnReload = useRef(false);
   const [page, id, part, mode] = route.split('/');
+  const stage = page === 'learn' && id ? stages.find(item => item.id === id) : undefined;
   const lesson = page === 'lesson' ? lessons.find(l => l.id === id) : undefined;
   const project = page === 'project' ? projectList.find(p => p.id === id) : undefined;
   const traceback = page === 'notes' && id === 'error' ? tracebacks.find(entry => entry.id === part) : undefined;
@@ -228,15 +230,9 @@ export default function Home() {
   const searchProjects = projectList.filter((p, index) => matches([projects[index], translatedProjects[index]].flatMap(item => [item.title, item.summary, ...item.steps.flat()]).join(' '), query));
   const searchVideos = videoList.filter(v => matches([v.title, 'David J Malan Harvard', v.level, t(v.level), lessons.find(l => l.id === v.lesson)?.topic].join(' '), query));
   const lookup = (lookupId: string) => lessonURL(lookupId, 'explain') + '/lookup';
-  const completedCount = lessons.filter(l => study.done.includes(l.id)).length;
   const practiceShelf = study.practiceAgain.flatMap(id => {
     const exercise = lessons.find(lesson => lesson.id === id);
     return exercise ? [exercise] : [];
-  });
-  const activeProject = projectList.find(p => p.id === study.project);
-  const bookmarked = study.bookmarks.flatMap(key => {
-    const l = lessons.find(item => item.id === key.split(':')[1]);
-    return l ? [{ key, l, href: key.startsWith('note:') ? notebookURL(l.id) : lessonURL(l.id) }] : [];
   });
   return <>
     <header className="header"><div className="header-inner">
@@ -251,24 +247,32 @@ export default function Home() {
     </div></header>
 
     {!page && <main className="container">
-      <div className="desk-heading"><div><h1>{t('Study desk')}</h1></div><a className="button secondary" href="#learn"><BookOpen size={17} /> {t('Curriculum')}</a></div>
-      <section className="hero">
-        <div><p className="eyebrow">{last ? t('Pick up where you left off') : t('Getting started')}</p>
-          <h2>{last?.title ?? lessons[0].title}</h2>
-          <p>{last && study.last ? chapterNames[last.chapter] + ' · ' + t(sections[study.last.section]) : lessons[0].goal}</p>
-          <a className="button solid" href={lessonURL(last?.id ?? first.id, study.last?.section)} onClick={() => { resume.current = current.current.last; }}>{last ? t('Continue') : t('Start lesson')}</a>
-          {last && <div className="desk-progress"><progress aria-label={t('Course progress')} max={lessons.length} value={completedCount} /><small>{language === 'ru' ? `Пройдено ${completedCount} из ${lessons.length}` : `${completedCount} of ${lessons.length} lessons completed`}</small></div>}
-        </div>
-        <IndexPicture language={language} compact />
+      <div className="desk-heading"><h1>{t('Study desk')}</h1></div>
+      <section className="study-session">
+        <p className="eyebrow">{t(last ? 'Pick up where you left off' : 'Getting started')}</p>
+        <h2>{last?.title ?? t('Write your first Python script')}</h2>
+        <p>{last && study.last ? chapterNames[last.chapter] + ' · ' + t(sections[study.last.section]) : lessons[0].goal}</p>
+        <a className="button solid" href={lessonURL(last?.id ?? first.id, study.last?.section)} onClick={() => { resume.current = current.current.last; }}>{last ? t('Continue') : t('Start lesson')}</a>
       </section>
-      <section className="desk-outline"><h2>{t('Chapter outline')}</h2><div>{chapterNames.map((chapter, index) => <a key={chapter} href={lessonURL(lessons.find(l => l.chapter === index)!.id)}><BookOpen size={16} />{chapter}</a>)}</div></section>
-      <div className="desk-grid">
-        <section className="desk-card"><span className="tile"><Bookmark size={20} /></span><h2>{t('Bookmarked notes')}</h2>{bookmarked.length ? bookmarked.map(({ key, l, href }) => <p key={key}><a href={href}>{key.startsWith('note:') ? l.topic : l.title}</a></p>) : <p>{t('Your bookmarked lessons and notes will appear here.')}</p>}<a className="text-link" href="#notes">{t('Open notebook')} <ChevronRight size={16} /></a></section>
-        <section className="desk-card"><span className="tile"><FolderOpen size={20} /></span><h2>{activeProject?.title ?? t('Current project')}</h2><p>{activeProject?.summary ?? t('Open a guided project when you’re ready to practice.')}</p><a className="text-link" href={activeProject ? '#project/' + activeProject.id : '#projects'}>{activeProject ? t('Open project') : t('Browse projects')} <ChevronRight size={16} /></a></section>
-      </div>
+      <section className="study-path" aria-labelledby="path-title">
+        <h2 id="path-title">{t('Learning path')}</h2>
+        <ol>{stages.map(item => <li key={item.id}><a href={'#learn/' + item.id}>{item[language].title}<ChevronRight size={17} aria-hidden="true" /></a></li>)}</ol>
+      </section>
     </main>}
 
-    {page === 'learn' && <main className="container inner-page narrow"><h1>{t('Curriculum')}</h1><p className="lede">{t('Six chapters, from your first script to processing data efficiently.')}</p><ChapterList lessons={lessons} chapterNames={chapterNames} done={study.done} /></main>}
+    {page === 'learn' && <main className="container inner-page narrow">
+      {stage ? <>
+        <a href="#learn">{t('Full curriculum')}</a>
+        <h1>{stage[language].title}</h1><p className="lede">{stage[language].goal}</p>
+        <h2>{t('Prerequisites')}</h2><p>{stage[language].requirements}</p>
+        {stage.prerequisites.length > 0 && <ul>{stage.prerequisites.map(key => <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a></li>)}</ul>}
+        {stage.lessons.length > 0 && <><h2>{t('Lessons in this stage')}</h2><ol>{stage.lessons.map(key => <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a>{study.done.includes(key) && <span className="stage-done"> · {t('Completed')}</span>}</li>)}</ol></>}
+      </> : <>
+        <h1>{t('Curriculum')}</h1>
+        <ul>{stages.map(item => <li key={item.id}><a href={'#learn/' + item.id}>{item[language].title}</a></li>)}</ul>
+        <ChapterList lessons={lessons} chapterNames={chapterNames} done={study.done} />
+      </>}
+    </main>}
 
     {lesson && <main className="container lesson-layout">
       <aside className="sidebar"><a className="text-link" href="#learn">{t('Full curriculum')}</a><ChapterList lessons={lessons} chapterNames={chapterNames} selected={lesson} done={study.done} /></aside>
