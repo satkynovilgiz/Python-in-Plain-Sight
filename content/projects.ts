@@ -1,3 +1,5 @@
+export const capstoneDownloads = ['requirements.txt', 'starter.ipynb', 'solution.ipynb'];
+
 export const projects = [
   { id: 'spending', title: 'Personal spending report', summary: 'Turn a week of expenses into a category report with exact cent arithmetic.', data: 'expenses.csv',
     prerequisites: ['variables', 'lists', 'loops', 'collections', 'problem-solving', 'csv', 'tests'],
@@ -35,4 +37,13 @@ export const projects = [
       ['Write each result immediately using json.dumps and a newline. Include the line number and reason with rejected rows.', 'valid.jsonl has two records and rejected.jsonl has four.']
     ],
     output: 'Valid: 2 | Rejected: 4\nValid SKUs: PEN-01, NOTE-17\nRejected source lines: 2, 3, 5, 6' },
+  { id: 'capstone', title: 'Plan next month’s club meetings', summary: 'Clean fresh synthetic records, compare forecasts, and recommend how many seats to plan.', data: 'fall-club.csv', downloads: capstoneDownloads,
+    prerequisites: ['pandas-lab', 'attendance-statistics', 'sql-pandas', 'attendance-model'],
+    commands: 'python3 starter.py',
+    steps: [
+      ['Audit repeated meeting IDs and missing counts. Write down why you kept or removed each questionable row.', 'The cleaned file keeps unique observed meetings and omits final_checkins.'],
+      ['Split at 2026-11-01. Fit a training-mean baseline and an invited-only regression. Compare them on the same held-out rows.', 'Include actual values, predictions, per-meeting errors and MAE in people.'],
+      ['Make a labeled chart and recommend a planning rule. Include a limitation and the next data you would collect.', 'Deliver cleaned.csv, a chart, a baseline comparison, and a short recommendation.'],
+    ],
+    output: 'Source rows: 14\nRepeated IDs: [\'c04\']\nMissing attendance: 1' },
 ];

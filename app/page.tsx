@@ -6,6 +6,7 @@ import { chapters, first, sections, videos, type Lesson, type Video } from '../c
 import { deeper } from '../content/deeper';
 import { LessonWorkspace } from './LessonWorkspace';
 import { expenseRoute } from '../content/expense-route';
+import { Capstone } from './Capstone';
 import { ModelResults } from './ModelResults';
 import { SqlPandas } from './SqlPandas';
 import { AttendanceChart } from './AttendanceChart';
@@ -275,6 +276,7 @@ export default function Home() {
         <h1>{stage[language].title}</h1><p className="lede">{stage[language].goal}</p>
         <h2>{t('Prerequisites')}</h2><p>{stage[language].requirements}</p>
         {stage.prerequisites.length > 0 && <ul>{stage.prerequisites.map(key => <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a></li>)}</ul>}
+        {stage.id === 'machine-learning' && <p><a href="#project/capstone">{language === 'ru' ? 'Итоговый проект' : 'Capstone project'}</a></p>}
         {stage.lessons.length > 0 && <><h2>{t('Lessons in this stage')}</h2><ol>{stage.lessons.map(key => <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a>{study.done.includes(key) && <span className="stage-done"> · {t('Completed')}</span>}
           {stage.id === 'foundations' && expenseRoute.find(step => step.id === key) && <div className="foundation-step">
             <p>{expenseRoute.find(step => step.id === key)?.[language]}</p>
@@ -395,7 +397,7 @@ export default function Home() {
         <ul>{example.files.map(file => <li key={file}><a download href={'/projects/' + project.id + '/' + file}>{file}</a></li>)}</ul>
         <pre>{example.commands}</pre><pre>{example.output}</pre><p>{example[language].result}</p>
       </section>)}
-      <details className="reveal"><summary>{t('Reveal reference solution')}</summary><p><a download href={'/projects/' + project.id + '/solution.py'}>{t('Download solution.py')}</a></p><pre>{project.commands.replaceAll('starter.py', 'solution.py')}</pre>{project.id === 'spending' && <><p><a download href="/projects/spending/test_report.py">{t('Download test_report.py')}</a></p><pre>python3 -m unittest test_report</pre></>}</details>
+      {project.id === 'capstone' ? <Capstone language={language} /> : <details className="reveal"><summary>{t('Reveal reference solution')}</summary><p><a download href={'/projects/' + project.id + '/solution.py'}>{t('Download solution.py')}</a></p><pre>{project.commands.replaceAll('starter.py', 'solution.py')}</pre>{project.id === 'spending' && <><p><a download href="/projects/spending/test_report.py">{t('Download test_report.py')}</a></p><pre>python3 -m unittest test_report</pre></>}</details>}
     </main>}
 
     <footer className="site-footer"><div className="container footer-inner"><span>Python in Plain Sight</span><div><button onClick={exportStudy}>{t('Export study history')}</button><label className="import-control">{t('Import study history')}<input type="file" accept="application/json,.json" onChange={async e => {

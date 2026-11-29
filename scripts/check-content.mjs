@@ -73,7 +73,7 @@ for (const lesson of lessons) {
 for (const project of projects) {
   const field = `project ${project.id}`;
   for (const id of project.prerequisites) require(lessonIds.has(id), field + '.prerequisites', `unknown lesson ${id}`);
-  for (const filename of ['starter.py', 'solution.py', project.data]) download(`projects/${project.id}/${filename}`, field);
+  for (const filename of ['starter.py', 'solution.py', project.data, ...(project.downloads ?? [])]) download(`projects/${project.id}/${filename}`, field);
   for (const key of ['title', 'summary']) text(ruProjects[project.id]?.[key], field + '.ru.' + key, true);
   const steps = ruProjects[project.id]?.steps;
   require(Array.isArray(steps) && steps.length === project.steps.length, field + '.ru.steps', 'missing or mismatched milestones');
