@@ -1,5 +1,6 @@
 import type { Lesson } from './course';
 import { clubCsv, pandasExample, statsExample } from './club-events.ts';
+import { sqlPandasExample, sqlPandasSolution } from './sql-pandas.ts';
 import { expenseSolution } from './expense-route.ts';
 
 function lesson(chapter: number, id: string, topic: string, title: string, goal: string, example: string, output: string, explanation: string[], change: string, task: string, hint: string, solution: string, mistake: string, docs: string, options: Partial<Lesson> = {}): Lesson {
@@ -430,4 +431,19 @@ lesson(6,
   "Treating an unrecorded meeting as zero pulls the mean down and makes an assumption unsupported by the data.",
   "",
   {"docs": "https://docs.python.org/3/library/statistics.html"}),
+lesson(6,
+  "sql-pandas",
+  "SQL and pandas",
+  "Which event types had the highest average attendance?",
+  "Answer the same grouping question in SQLite and pandas and compare their results.",
+  sqlPandasExample,
+  "social: 33.75 (4 meetings)\nworkshop: 15.40 (5 meetings)\ndiscussion: 11.00 (4 meetings)",
+  ["Load the same synthetic CSV into pandas and write the records to an in-memory SQLite table. The code closes the connection after the query.", "WHERE attendance IS NOT NULL in SQL and dropna in pandas remove unknown counts before grouping. A recorded zero would stay. COUNT(attendance), count, AVG and mean summarize only observed meetings.", "Both versions sort by decreasing average and then increasing event type. The tie-break gives a stable order. The assertion checks the actual rows returned by the two tools."],
+  "Try ascending order in both versions. What changes and what remains the same?",
+  "Which event types have at least five meetings with recorded attendance? Answer in either SQLite or pandas, then try the other.",
+  "After grouping, use HAVING COUNT(attendance) >= 5 in SQL or filter the grouped pandas table by its meetings column.",
+  sqlPandasSolution,
+  "COUNT(*) can count rows with missing attendance if they were not filtered before grouping.",
+  "",
+  {"docs": "https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_sql.html"}),
 ];

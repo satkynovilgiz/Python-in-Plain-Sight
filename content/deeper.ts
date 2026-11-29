@@ -14,4 +14,5 @@ export const deeper: Record<string, { en: string; ru: string }> = {
   "numpy-arrays": {"en": "What changes in shape and dtype when you organize the values into two weeks and include a fractional estimate?", "ru": "Как изменятся форма и тип данных, если собрать числа за две недели и добавить дробную оценку?"},
   "pandas-lab": {"en": "If two rows disagree on attendance but have the same meeting ID, what should you investigate before deciding which to keep?", "ru": "Если у двух строк один идентификатор, но разная посещаемость, что нужно выяснить, прежде чем выбирать запись?"},
   "attendance-statistics": {"en": "Would you give the same recommendation if the organizer asked about the number of seats needed for every meeting?", "ru": "Как изменится рекомендация, если организатору нужно, чтобы мест хватило на каждой встрече?"},
+  "sql-pandas": {"en": "How would you keep event types with no recorded attendance in the result without claiming their average is zero?", "ru": "Как оставить в отчёте тип встречи без известных значений, не выдавая его среднее за ноль?"},
 };
