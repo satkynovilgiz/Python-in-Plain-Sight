@@ -1,8 +1,8 @@
 const base = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
 let runtime;
 
-self.onmessage = async ({ data: { source, input, localized } }) => {
-  const report = (status, text) => self.postMessage(localized ? { status, text } : text);
+self.onmessage = async ({ data: { source, input, localized, capture } }) => {
+  const report = (status, text, raw) => self.postMessage(localized ? { status, text, raw } : text);
   try {
     if (!runtime) {
       importScripts(base + 'pyodide.js');
@@ -14,16 +14,27 @@ self.onmessage = async ({ data: { source, input, localized } }) => {
   }
 
   const output = [];
+  const chunks = [];
+  const write = buffer => {
+    chunks.push(buffer.slice());
+    return buffer.length;
+  };
   const lines = input ? input.split("\n") : [];
   runtime.setStdin({ stdin: () => lines.shift() ?? null });
   const scope = runtime.toPy({});
   try {
     await runtime.loadPackagesFromImports(source, { messageCallback: () => {} });
-    runtime.setStdout({ batched: (line) => output.push(line) });
-    runtime.setStderr({ batched: (line) => output.push(line) });
+    runtime.setStdout(capture ? { write } : { batched: line => output.push(line) });
+    runtime.setStderr(capture ? { write } : { batched: line => output.push(line) });
     const result = await runtime.runPythonAsync(source, { globals: scope });
     if (typeof result?.destroy === 'function') result.destroy();
-    if (output.length) report('output', output.join('\n'));
+    if (capture) {
+      runtime.runPython("__import__('sys').stdout.flush(); __import__('sys').stderr.flush()");
+      const decoder = new TextDecoder();
+      const raw = chunks.map(chunk => decoder.decode(chunk, { stream: true })).join('') + decoder.decode();
+      if (raw) report('output', raw.replace(/\n$/, ''), raw);
+      else report('message', 'Finished without printed output.', '');
+    } else if (output.length) report('output', output.join('\n'));
     else report('message', 'Finished without printed output.');
   } catch (error) {
     report('traceback', [...output, String(error)].join('\n'));

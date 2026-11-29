@@ -2,15 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Code2, Play, RotateCcw, Square } from 'lucide-react';
+import { OutputComparison } from './OutputPrediction';
 import { errorHelp, translate, type Language } from '../content/i18n';
 
-type RunResult = { status: 'message' | 'output' | 'traceback'; text: string };
+type RunResult = { status: 'message' | 'output' | 'traceback'; text: string; raw?: string };
 
-export function Playground({ initial, code, update, input = '', language }: {
-  initial: string; code: string; update: (code: string) => void; input?: string; language: Language;
+export function Playground({ initial, code, update, input = '', language, predict = false }: {
+  initial: string; code: string; update: (code: string) => void; input?: string; language: Language; predict?: boolean;
 }) {
   const t = (key: string) => translate(language, key);
   const [output, setOutput] = useState<RunResult>({ status: 'message', text: '' });
+  const [predictionOpen, setPredictionOpen] = useState(false);
+  const [prediction, setPrediction] = useState('');
+  const [guess, setGuess] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const worker = useRef<Worker | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -27,6 +31,7 @@ export function Playground({ initial, code, update, input = '', language }: {
   }
   function run() {
     if (running) return;
+    setGuess(predict && predictionOpen ? prediction : null);
     setRunning(true);
     setOutput({ status: 'message', text: worker.current ? 'Running Python…' : 'Loading Python…' });
     try {
@@ -40,12 +45,20 @@ export function Playground({ initial, code, update, input = '', language }: {
         };
       }
       timer.current = setTimeout(() => stop('The run timed out. Check for a long loop or a slow connection.'), 60000);
-      worker.current.postMessage({ source: code, input, localized: true });
+      worker.current.postMessage({ source: code, input, localized: true, capture: predict && predictionOpen });
     } catch {
       stop('This browser could not start the Python worker.');
     }
   }
-  return <div className="playground">
+  return <div className="editor-experience">
+    {predict && <details className="prediction" open={predictionOpen} onToggle={event => setPredictionOpen(event.currentTarget.open)}>
+      <summary>{language === 'ru' ? 'Предскажи вывод' : 'Predict the output'}</summary>
+      <label className="input-label">{language === 'ru' ? 'Что напечатает этот код?' : 'What will this code print?'}
+        <textarea rows={3} spellCheck={false} value={prediction} onChange={event => setPrediction(event.target.value)} />
+      </label>
+      <p>{language === 'ru' ? 'Запустите код ниже, чтобы сравнить вывод с прогнозом. Можно свернуть прогноз и запустить код без сравнения.' : 'Run the code below to compare. You can close the prediction and run the code on its own.'}</p>
+    </details>}
+    <div className="playground">
     <div className="editor-bar"><span><Code2 size={17} /> main.py</span><div>
       <button type="button" onClick={() => { stop(''); update(initial); }}><RotateCcw size={14} /> {t('Reset')}</button>
       {running && <button type="button" onClick={() => stop('Run stopped.')}><Square size={14} /> {t('Stop')}</button>}
@@ -62,5 +75,7 @@ export function Playground({ initial, code, update, input = '', language }: {
       </pre>
       {output.status === 'traceback' && <p className="traceback-help">{errorHelp(language, output.text)}</p>}
     </div>
+    </div>
+    {guess !== null && output.raw !== undefined && <OutputComparison language={language} guess={guess} actual={output.raw} />}
   </div>;
 }

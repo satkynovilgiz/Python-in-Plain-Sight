@@ -207,8 +207,8 @@ export default function Home() {
       <small>{t('Saved in this browser as you type.')}</small>
     </div>;
   }
-  function editor(l: Lesson, key = l.id) {
-    return <Playground key={key} language={language} initial={l.example} code={study.drafts[key] ?? l.example} input={input[key] ?? l.stdin}
+  function editor(l: Lesson, key = l.id, predict = false) {
+    return <Playground key={key} language={language} predict={predict} initial={l.example} code={study.drafts[key] ?? l.example} input={input[key] ?? l.stdin}
       update={code => save({ drafts: { ...current.current.drafts, [key]: code } })} />;
   }
   function exportStudy() {
@@ -288,7 +288,7 @@ export default function Home() {
         <section id="practice" data-reading-section><h2>{t('Practice')}</h2><p>{lesson.change}</p>
           {lesson.terminal ? <><p>{t('Run this example in a local terminal.')}</p><pre>{lesson.terminal}</pre></> : <>
             {lesson.stdin !== undefined && <label className="input-label">{t('Program input')} <textarea value={input[lesson.id] ?? lesson.stdin} onChange={event => setInput({ ...input, [lesson.id]: event.target.value })} /></label>}
-            {editor(lesson)}
+            {editor(lesson, lesson.id, ['strings', 'loops', 'functions'].includes(lesson.id))}
           </>}
           {['variables', 'loops', 'csv', 'tests'].includes(lesson.id) && <p className="project-revisit"><a href="#project/spending">{t('Revisit the spending report')}</a>. {t({ variables: 'Calculate a subtotal in cents before working with a collection.', loops: 'Replace one calculation per expense with a running total.', csv: 'Read the expenses from a file so you can change the inputs independently.', tests: 'Check that repeat categories and empty input produce the right totals.' }[lesson.id] ?? '')}</p>}
           <h3>{t('Your turn')}</h3><p>{lesson.task}</p>
