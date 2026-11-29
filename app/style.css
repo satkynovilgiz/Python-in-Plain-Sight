@@ -202,3 +202,7 @@ progress{width:100%;accent-color:var(--green)}
 .return-panels pre{font-size:.8rem;margin:6px 0;padding:6px}
 .return-panels p{margin:5px 0 0}
 @media(max-width:660px){.return-panels{grid-template-columns:1fr}}
+.log-trace{padding-left:2rem;margin-block:12px}
+.log-trace li{padding:3px 6px;border-radius:4px}
+.log-trace li[data-recent=true]{background:var(--tint);color:var(--green)}
+.log-trace li span{margin-left:.8rem;font-size:.85rem;color:var(--muted)}

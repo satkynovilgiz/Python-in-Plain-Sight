@@ -8,6 +8,7 @@ import { tracebacks } from '../content/tracebacks';
 import { projects } from '../content/projects';
 import { projectWalkthroughs } from '../content/project-walkthroughs';
 import { Playground } from './Playground';
+import { GeneratorPicture } from './GeneratorPicture';
 import { ReturnPicture } from './ReturnPicture';
 import { JoinPicture } from './JoinPicture';
 import { IndexPicture } from './IndexPicture';
@@ -289,6 +290,7 @@ export default function Home() {
             {lesson.id === 'lists' && <IndexPicture language={language} />}
             {lesson.id === 'copying' && <CopyPicture language={language} />}
             {lesson.id === 'functions' && <ReturnPicture language={language} />}
+            {lesson.id === 'iterators' && <GeneratorPicture language={language} />}
             <h3>{t('Expected output')}</h3><pre>{lesson.output}</pre>
           </>}
         </section>

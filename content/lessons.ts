@@ -4,6 +4,13 @@ function lesson(chapter: number, id: string, topic: string, title: string, goal:
   return { chapter, id, topic, title, goal, example, output, explanation, change, task, hint, solution, mistake, docs: 'https://docs.python.org/3/' + docs, ...options };
 }
 
+export const logLines = ['INFO ready', 'INFO opened', 'ERROR disk', 'WARN low space', 'ERROR retry', 'INFO closed'];
+
+export function nextLogMatch(lines: string[], start: number) {
+  const match = lines.findIndex((line, index) => index >= start && line.startsWith('ERROR'));
+  return match === -1 ? { end: lines.length, value: undefined } : { end: match + 1, value: lines[match] };
+}
+
 export const rest = [
 lesson(0,'notebooks','Jupyter notebooks','How do I run one piece of code at a time?','Run a cell that displays 42 and learn when a notebook remembers earlier work.',
 `score = 40
@@ -257,7 +264,7 @@ print("2 checks passed")`,'2 checks passed',[
 'assert raises AssertionError when a condition is false. The two conditions check a representative case and the empty input. Keep assertions in tests because Python can disable them in optimized runs.',
 'For a project, put checks in a unittest.TestCase and call self.assertEqual(actual, expected). Run python3 -m unittest discover in the project folder. Failed checks show which result changed.' ],
 'Change 650 to 651 to see a failure.','Test a function that returns the lowest of two integers, including a tie.','Compare lowest(3, 3) to 3 and lowest(5, 2) to 2.','def lowest(a: int, b: int) -> int:\n    return min(a, b)\n\nassert lowest(3, 3) == 3\nassert lowest(5, 2) == 2\nprint("2 checks passed")','Testing only typical inputs misses empty collections, ties and boundary values.','library/unittest.html'),
-lesson(5,'iterators','Iterators and generators','How do I find five matching log lines without loading the file?','Read up to five matching lines while keeping memory use small.',
+lesson(5,'iterators','Iterators and generators','How many lines must Python read to find the first two errors?','Read only enough of a log to yield two matching lines.',
 `from itertools import islice
 
 def errors(lines):
@@ -265,12 +272,12 @@ def errors(lines):
         if line.startswith("ERROR"):
             yield line.strip()
 
-sample = iter(["INFO ready", "ERROR disk", "ERROR retry"])
-for line in islice(errors(sample), 5):
+sample = iter(${JSON.stringify(logLines)})
+for line in islice(errors(sample), 2):
     print(line)`,'ERROR disk\nERROR retry',[
 'iter returns an iterator. Each call to next fetches one item and eventual exhaustion raises StopIteration. for handles exhaustion for you.',
 'A function with yield returns a generator when called. Each next call resumes where the previous yield suspended. The filter examines lines only when a caller asks for another match.',
-'islice requests at most five matches. In a real log, use with open("app.log", encoding="utf-8") as source and pass source to errors. Consume the generator inside the with block so the file stays open.' ],
+'islice requests at most two matches. The second match arrives after line 5, so the last line stays unread. In a real log, use with open("app.log", encoding="utf-8") as source and pass source to errors. Consume the generator inside the with block so the file stays open.' ],
 'Change the limit to 1 and verify only the first match appears.','Write a generator that yields the even values in [1, 2, 3, 4] and print its first value.','Use yield inside an if and call next() on the generator.','def evens(values):\n    for value in values:\n        if value % 2 == 0:\n            yield value\n\nprint(next(evens([1, 2, 3, 4])))','Calling list(errors(source)) consumes the entire generator and keeps all matches in memory.','tutorial/classes.html#generators'),
 lesson(5,'decorators','Decorators','How do I add the same logging to several functions?','Wrap a function so a message appears before the result.',
 `from functools import wraps
