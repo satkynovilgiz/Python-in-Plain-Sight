@@ -5,6 +5,7 @@ import { BookOpen, Bookmark, Check, ChevronRight, Code2, FolderOpen, Search, Ter
 import { chapters, first, sections, videos, type Lesson, type Video } from '../content/course';
 import { rest } from '../content/lessons';
 import { tracebacks } from '../content/tracebacks';
+import { projectConnections } from '../content/project-connections';
 import { projects } from '../content/projects';
 import { projectWalkthroughs } from '../content/project-walkthroughs';
 import { Playground } from './Playground';
@@ -174,7 +175,15 @@ export default function Home() {
   useEffect(() => {
     if (!ready) return;
     if (project) save({ project: project.id });
-    if (!lesson) { setStudy(current.current); window.scrollTo(0, 0); return; }
+    if (!lesson) {
+      setStudy(current.current);
+      const target = project && part ? document.getElementById(part) : null;
+      if (target) {
+        target.scrollIntoView();
+        target.focus({ preventScroll: true });
+      } else window.scrollTo(0, 0);
+      return;
+    }
     if (mode === "lookup") setStudy(current.current);
     const target = resume.current;
     resume.current = undefined;
@@ -294,7 +303,12 @@ export default function Home() {
             <h3>{t('Expected output')}</h3><pre>{lesson.output}</pre>
           </>}
         </section>
-        <section id="explain" data-reading-section><h2>{t('How it works')}</h2>{lesson.explanation.map((line, i) => <p key={i}>{line}</p>)}<p className="callout"><strong>{t('Common mistake.')}</strong> {lesson.mistake}</p><a href={lesson.docs} target="_blank" rel="noreferrer">{t('Read the official documentation')}</a></section>
+        <section id="explain" data-reading-section><h2>{t('How it works')}</h2>{lesson.explanation.map((line, i) => <p key={i}>{line}</p>)}<p className="callout"><strong>{t('Common mistake.')}</strong> {lesson.mistake}</p><a href={lesson.docs} target="_blank" rel="noreferrer">{t('Read the official documentation')}</a>
+          {projectConnections.filter(connection => connection.lesson === lesson.id).map(connection =>
+            <p className="project-revisit" key={connection.anchor}><a href={`#project/${connection.project}/${connection.anchor}`}>
+              {t('Used in this project')} · {connection[language].title}
+            </a></p>)}
+        </section>
         <section id="practice" data-reading-section><h2>{t('Practice')}</h2><p>{lesson.change}</p>
           {lesson.terminal ? <><p>{t('Run this example in a local terminal.')}</p><pre>{lesson.terminal}</pre></> : <>
             {lesson.stdin !== undefined && <label className="input-label">{t('Program input')} <textarea value={input[lesson.id] ?? lesson.stdin} onChange={event => setInput({ ...input, [lesson.id]: event.target.value })} /></label>}
@@ -349,6 +363,11 @@ export default function Home() {
       </ul><pre>{project.commands}</pre>
       {project.id === 'attendance' && <CsvPicture language={language} />}
       <h2>{t('Milestones')}</h2><ol className="project-steps">{project.steps.map(([action, result]) => <li key={action}><p>{action}</p><p><strong>{t('Check.')}</strong> {result}</p></li>)}</ol>
+      {projectConnections.filter(connection => connection.project === project.id).map(connection => <section
+        id={connection.anchor} key={connection.anchor} tabIndex={-1}>
+        <h2>{connection[language].title}</h2><p>{connection[language].explanation}</p><pre>{connection.code}</pre>
+        <p><a href={lessonURL(connection.lesson, 'explain')}>{t('Return to the lesson')}</a></p>
+      </section>)}
       <h2>{t('Expected result')}</h2><pre>{project.output}</pre>
       {projectWalkthroughs.filter(example => example.project === project.id).map(example => <section id={example.id} key={example.id}>
         <h2>{example[language].title}</h2><p>{example[language].explanation}</p>
