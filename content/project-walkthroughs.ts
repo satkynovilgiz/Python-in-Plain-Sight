@@ -15,4 +15,20 @@ export const projectWalkthroughs = [
     output: 'Kept 2, removed 2',
     files: ['solution.py', 'two-meetings.csv', 'two-meetings-expected.csv', 'two-meetings-rejections.jsonl'],
   },
+  {
+    project: 'planner', id: 'add-assignment',
+    en: {
+      title: 'Add a single assignment',
+      explanation: 'Quote a title with spaces. The date is checked before inserting, and a matching title and due date count as one assignment.',
+      result: 'Run the add command a second time and expect Assignment already exists. The list still has one row. Use a fresh school-week.sqlite3 file for these examples.',
+    },
+    ru: {
+      title: 'Добавьте одно задание',
+      explanation: 'Заключите название с пробелами в кавычки. Планировщик проверяет дату перед записью. Совпадающие название и срок считаются одним заданием.',
+      result: 'Повторите команду add: появится Assignment already exists, а в списке останется одна строка. Для этих примеров используйте новый файл school-week.sqlite3.',
+    },
+    commands: 'python3 solution.py school-week.sqlite3 add "Read Python notes" 2026-12-01\npython3 solution.py school-week.sqlite3 list',
+    output: 'Added 1 new assignment\n1. Read Python notes (2026-12-01)',
+    files: ['solution.py'],
+  },
 ];

@@ -1,23 +1,33 @@
+import argparse
 import csv
 import sqlite3
-import sys
 from contextlib import closing
 from datetime import date
+
+
+def parse_date(raw):
+    try:
+        return date.fromisoformat(raw).isoformat()
+    except ValueError:
+        raise ValueError(f"Invalid date {raw!r}. Use a real date in YYYY-MM-DD format.") from None
+
+
+def add_assignment(db, title, due):
+    title = title.strip()
+    if not title:
+        raise ValueError("Assignment title is blank")
+    return db.execute(
+        "INSERT INTO assignments (title, due) VALUES (?, ?) "
+        "ON CONFLICT(title, due) DO NOTHING",
+        (title, parse_date(due)),
+    ).rowcount
 
 
 def import_assignments(db, path):
     count = 0
     with open(path, encoding="utf-8", newline="") as source:
         for row in csv.DictReader(source):
-            title = row["title"].strip()
-            if not title:
-                raise ValueError("Assignment title is blank")
-            due = date.fromisoformat(row["due"]).isoformat()
-            count += db.execute(
-                "INSERT INTO assignments (title, due) VALUES (?, ?) "
-                "ON CONFLICT(title, due) DO NOTHING",
-                (title, due),
-            ).rowcount
+            count += add_assignment(db, row["title"], row["due"])
     print(f"Imported {count} new assignments")
 
 
@@ -33,27 +43,38 @@ def complete(db, task_id):
 
 
 def main():
-    args = sys.argv[1:]
-    if len(args) not in (2, 3):
-        raise SystemExit("Usage: python3 solution.py DATABASE list | import CSV | done ID")
-    path, action, *values = args
-    with closing(sqlite3.connect(path)) as db, db:
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS assignments ("
-            "id INTEGER PRIMARY KEY, title TEXT NOT NULL, due TEXT NOT NULL, "
-            "done INTEGER NOT NULL DEFAULT 0, UNIQUE(title, due))"
-        )
-        if action == "list" and not values:
-            for task_id, title, due in db.execute(
-                "SELECT id, title, due FROM assignments WHERE done = 0 ORDER BY due, id"
-            ):
-                print(f"{task_id}. {title} ({due})")
-        elif action == "import" and values:
-            import_assignments(db, values[0])
-        elif action == "done" and values:
-            complete(db, int(values[0]))
-        else:
-            raise SystemExit("Use list, import CSV, or done ID")
+    parser = argparse.ArgumentParser(description="Track assignments in a SQLite database.")
+    parser.add_argument("database")
+    commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("list", help="List unfinished assignments.")
+    commands.add_parser("import", help="Import assignments from CSV.").add_argument("csv")
+    commands.add_parser("done", help="Complete an assignment.").add_argument("id", type=int)
+    add = commands.add_parser("add", help="Add one assignment.")
+    add.add_argument("title", help="Put multiword titles in quotes.")
+    add.add_argument("due", help="Due date in YYYY-MM-DD format.")
+    args = parser.parse_args()
+
+    try:
+        with closing(sqlite3.connect(args.database)) as db, db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS assignments ("
+                "id INTEGER PRIMARY KEY, title TEXT NOT NULL, due TEXT NOT NULL, "
+                "done INTEGER NOT NULL DEFAULT 0, UNIQUE(title, due))"
+            )
+            if args.action == "list":
+                for task_id, title, due in db.execute(
+                    "SELECT id, title, due FROM assignments WHERE done = 0 ORDER BY due, id"
+                ):
+                    print(f"{task_id}. {title} ({due})")
+            elif args.action == "import":
+                import_assignments(db, args.csv)
+            elif args.action == "done":
+                complete(db, args.id)
+            else:
+                added = add_assignment(db, args.title, args.due)
+                print("Added 1 new assignment" if added else "Assignment already exists")
+    except ValueError as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":
