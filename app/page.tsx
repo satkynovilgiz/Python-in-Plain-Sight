@@ -8,6 +8,7 @@ import { tracebacks } from '../content/tracebacks';
 import { projectConnections } from '../content/project-connections';
 import { projects } from '../content/projects';
 import { projectWalkthroughs } from '../content/project-walkthroughs';
+import { empty, readStudy, type Position, type Section, type Study } from './study-history';
 import { Playground } from './Playground';
 import { GeneratorPicture } from './GeneratorPicture';
 import { ReturnPicture } from './ReturnPicture';
@@ -24,10 +25,7 @@ const sourceLessons = [first, ...rest];
 const translatedLessons = sourceLessons.map(lesson => ({ ...lesson, ...ruLessons[lesson.id] }));
 const translatedProjects = projects.map(project => ({ ...project, ...ruProjects[project.id] }));
 const translatedVideos = videos.map(video => ({ ...video, ...ruVideos[video.lesson] }));
-type Section = keyof typeof sections;
-type Position = { id: string; section: Section; offset: number };
-type Study = { bookmarks: string[]; done: string[]; notes: Record<string, string>; drafts: Record<string, string>; last?: Position; project?: string };
-const empty: Study = { bookmarks: [], done: [], notes: {}, drafts: {} };
+const lessonIds = sourceLessons.map(lesson => lesson.id);
 const store = 'python-in-plain-sight-study';
 const lessonURL = (id: string, section?: Section) => '#lesson/' + id + (section ? '/' + section : '');
 const notebookURL = (id: string) => '#notes/' + id;
@@ -53,20 +51,6 @@ function restorePosition(position: Position) {
   if (!section) return;
   const offset = Math.min(position.offset, section.offsetHeight - 1);
   window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY + offset - scrollAnchor());
-}
-function strings(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every(item => typeof item === 'string');
-}
-function stringMap(value: unknown): value is Record<string, string> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value) && Object.values(value).every(item => typeof item === 'string'));
-}
-function isStudy(value: unknown): value is Study {
-  if (!value || typeof value !== 'object') return false;
-  const s = value as Study;
-  return strings(s.bookmarks) && strings(s.done) && stringMap(s.notes) && stringMap(s.drafts) &&
-    (s.project === undefined || typeof s.project === 'string') &&
-    (s.last === undefined || Boolean(s.last && sourceLessons.some(l => l.id === s.last?.id) &&
-      Object.hasOwn(sections, s.last.section) && Number.isFinite(s.last.offset)));
 }
 function VideoPlayer({ video, language }: { video: Video; language: Language }) {
   const t = (en: string) => translate(language, en);
@@ -122,13 +106,13 @@ export default function Home() {
     try { if (localStorage.getItem(languageKey) === 'ru') setLanguage('ru'); } catch {}
     const sync = () => setRoute(window.location.hash.slice(1));
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem(store) ?? 'null');
-      if (isStudy(saved)) {
+      const saved = readStudy(JSON.parse(localStorage.getItem(store) ?? 'null'), lessonIds, sections);
+      if (saved) {
         current.current = saved; setStudy(saved);
         const [page, id, part, mode] = window.location.hash.slice(1).split('/');
         const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
         const reloading = navigation?.type === 'reload';
-        if (page === 'lesson' && mode !== 'lookup' && saved.last?.id === id && (reloading || !part || part === saved.last.section)) {
+        if (page === 'lesson' && mode !== 'lookup' && mode !== 'again' && saved.last?.id === id && (reloading || !part || part === saved.last.section)) {
           resume.current = saved.last;
           restoreOnReload.current = reloading;
         }
@@ -207,7 +191,7 @@ export default function Home() {
       window.removeEventListener('pagehide', record);
     };
   }, [route, lesson?.id, part, project?.id, ready, mode]);
-  function toggle(key: 'bookmarks' | 'done', value: string) {
+  function toggle(key: 'bookmarks' | 'done' | 'practiceAgain', value: string) {
     const items = current.current[key];
     save({ [key]: items.includes(value) ? items.filter(i => i !== value) : [...items, value] });
   }
@@ -245,6 +229,10 @@ export default function Home() {
   const searchVideos = videoList.filter(v => matches([v.title, 'David J Malan Harvard', v.level, t(v.level), lessons.find(l => l.id === v.lesson)?.topic].join(' '), query));
   const lookup = (lookupId: string) => lessonURL(lookupId, 'explain') + '/lookup';
   const completedCount = lessons.filter(l => study.done.includes(l.id)).length;
+  const practiceShelf = study.practiceAgain.flatMap(id => {
+    const exercise = lessons.find(lesson => lesson.id === id);
+    return exercise ? [exercise] : [];
+  });
   const activeProject = projectList.find(p => p.id === study.project);
   const bookmarked = study.bookmarks.flatMap(key => {
     const l = lessons.find(item => item.id === key.split(':')[1]);
@@ -315,7 +303,10 @@ export default function Home() {
             {editor(lesson, lesson.id, ['strings', 'loops', 'functions'].includes(lesson.id))}
           </>}
           {['variables', 'loops', 'csv', 'tests'].includes(lesson.id) && <p className="project-revisit"><a href="#project/spending">{t('Revisit the spending report')}</a>. {t({ variables: 'Calculate a subtotal in cents before working with a collection.', loops: 'Replace one calculation per expense with a running total.', csv: 'Read the expenses from a file so you can change the inputs independently.', tests: 'Check that repeat categories and empty input produce the right totals.' }[lesson.id] ?? '')}</p>}
-          <h3>{t('Your turn')}</h3><p>{lesson.task}</p>
+          <div className="exercise-heading"><h3>{t('Your turn')}</h3><button type="button" className="button secondary"
+            aria-pressed={study.practiceAgain.includes(lesson.id)} onClick={() => toggle('practiceAgain', lesson.id)}>
+            {t(study.practiceAgain.includes(lesson.id) ? 'Saved for practice' : 'Save for practice')}
+          </button></div><p>{lesson.task}</p>
           <details className="reveal"><summary>{t('Show hint')}</summary><p>{lesson.hint}</p></details>
           <details className="reveal"><summary>{t('Show worked solution')}</summary><pre>{lesson.solution}</pre><p>{language === "ru" ? ruLessons[lesson.id].solutionNote : solutionNotes[lesson.id]}</p>{!lesson.terminal && <button className="button secondary" onClick={() => save({ drafts: { ...current.current.drafts, [lesson.id]: lesson.solution } })}>{t('Load solution in editor')}</button>}</details>
         </section>
@@ -342,6 +333,14 @@ export default function Home() {
         <details className="reveal"><summary>{t('Show a minimal fix')}</summary><pre>{traceback.fix}</pre><p>{t('Expected output')} <code>{traceback.result}</code></p></details>
       </> : note ? <><a href="#notes">{t('All notes')}</a><h1>{note.topic}</h1><p className="lede">{note.goal}</p>{note.explanation.slice(0, note.id === 'join' ? 3 : 1).map((line, i) => <p key={i}>{line}</p>)}{note.terminal ? <pre>{note.example}</pre> : editor(note)}<p><strong>{t('Common mistake.')}</strong> {note.mistake}</p><a href={lookup(note.id)}>{t('Read the lesson')}</a><h2>{t('Personal note')}</h2>{personal('note:' + note.id)}</> : <>
         <h1>{t('Notes')}</h1><p className="lede">{t('Look up a Python concept or a question you remember asking.')}</p>
+        {practiceShelf.length > 0 && <section className="practice-shelf" aria-labelledby="practice-shelf-heading">
+          <h2 id="practice-shelf-heading">{t('Practice again')}</h2>
+          {practiceShelf.map(exercise => <article className="shelf-entry" key={exercise.id}>
+            <p><a href={lessonURL(exercise.id, 'practice') + '/again'}>{exercise.title}</a><br />{exercise.task}</p>
+            <button type="button" className="button secondary" aria-label={t('Remove from Practice again') + ' · ' + exercise.title}
+              onClick={() => toggle('practiceAgain', exercise.id)}>{t('Remove')}</button>
+          </article>)}
+        </section>}
         <label className="input-label">{t('Search notebook')}<input value={noteQuery} onChange={e => setNoteQuery(e.target.value)} placeholder={t('combine list into text')} /></label>
         {matchingNotes.map(l => <article className="list-item" key={l.id}><h2><a href={notebookURL(l.id)}>{l.topic}</a></h2><p>{l.goal}</p></article>)}
         {noteErrors.length > 0 && <section><h2>{t('Traceback notebook')}</h2>{noteErrors.map(entry =>
@@ -381,8 +380,8 @@ export default function Home() {
       const file = e.target.files?.[0]; e.target.value = '';
       if (!file) return;
       try {
-        const data: unknown = JSON.parse(await file.text());
-        if (!isStudy(data)) throw new Error();
+        const data = readStudy(JSON.parse(await file.text()), lessonIds, sections);
+        if (!data) throw new Error();
         if (!window.confirm(t('Replace your current browser study history with this file?'))) return;
         setMessage('Study history imported.');
         save({ ...data, last: data.last, project: data.project });

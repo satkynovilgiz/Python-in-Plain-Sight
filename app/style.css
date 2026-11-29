@@ -206,3 +206,9 @@ progress{width:100%;accent-color:var(--green)}
 .log-trace li{padding:3px 6px;border-radius:4px}
 .log-trace li[data-recent=true]{background:var(--tint);color:var(--green)}
 .log-trace li span{margin-left:.8rem;font-size:.85rem;color:var(--muted)}
+.exercise-heading,.shelf-entry{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.exercise-heading{margin-block:14px 8px}
+.exercise-heading h3,.shelf-entry p{margin:0}
+.practice-shelf{margin-block:16px;padding:0 14px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.shelf-entry{padding-block:8px}
+.shelf-entry+.shelf-entry{border-top:1px solid var(--line)}
