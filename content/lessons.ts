@@ -1,4 +1,5 @@
 import type { Lesson } from './course';
+import { expenseSolution } from './expense-route.ts';
 
 function lesson(chapter: number, id: string, topic: string, title: string, goal: string, example: string, output: string, explanation: string[], change: string, task: string, hint: string, solution: string, mistake: string, docs: string, options: Partial<Lesson> = {}): Lesson {
   return { chapter, id, topic, title, goal, example, output, explanation, change, task, hint, solution, mistake, docs: 'https://docs.python.org/3/' + docs, ...options };
@@ -367,4 +368,15 @@ print("Profile collected:", bool(profile.getstats()))`,'332833500\nProfile colle
 'Profile.runcall runs the function with measurements enabled. Use profile.print_stats(sort="cumulative") to display functions ranked by time including their subcalls. Timings vary by machine.',
 'Check that both implementations produce the same value. Use timeit for a small timing comparison and tracemalloc to compare peak allocated memory. For large input files, process lines or batches so memory use stays bounded.' ],
 'Add profile.print_stats(sort="cumulative") and find sum_squares in the report.','Count even values from range(1000) without allocating a list.','Use sum(1 for n in ... if ...).','print(sum(1 for n in range(1000) if n % 2 == 0))','A faster microbenchmark does not guarantee the whole program will improve. Profile realistic input.','library/profile.html'),
+lesson(1,'expense-report','Category totals','How do I turn expenses into a category report?','Accumulate cents per category and print the categories in alphabetical order.',
+'expenses = [("Food", 550), ("Bus", 225), ("Food", 150)]\n\n' + expenseSolution,
+'Bus: 225\nFood: 700',[
+'Each list item gives a category and an integer amount in cents. The for loop unpacks the pair. get(category, 0) starts unseen categories at zero and preserves the running total for repeats.',
+'The function returns the dictionary. The presentation code sorts its keys before printing. An empty dictionary is false in an if statement, so an empty list produces a clear message.',
+],
+'Change one amount or add a new category and predict where it will appear.',
+'Start from the blank editor below. The site supplies expenses. Write a report that prints one sorted Category: cents line per category or No expenses for empty input. Try both fixtures.',
+'Use a dictionary and add to the old total. Check whether it is empty before printing.',
+'expenses = [("Books", 410), ("Bus", 125), ("Books", 90), ("Bus", 0)]\n\n' + expenseSolution,
+'Assigning totals[category] = cents replaces the previous amount for repeated categories.','tutorial/datastructures.html#dictionaries'),
 ];

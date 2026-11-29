@@ -5,6 +5,8 @@ import { Bookmark, Check, ChevronRight, Code2, Search, Terminal, X } from 'lucid
 import { chapters, first, sections, videos, type Lesson, type Video } from '../content/course';
 import { deeper } from '../content/deeper';
 import { LessonWorkspace } from './LessonWorkspace';
+import { expenseRoute } from '../content/expense-route';
+import { ExpensePractice } from './ExpensePractice';
 import { stages } from '../content/stages';
 import { rest } from '../content/lessons';
 import { tracebacks } from '../content/tracebacks';
@@ -268,7 +270,11 @@ export default function Home() {
         <h1>{stage[language].title}</h1><p className="lede">{stage[language].goal}</p>
         <h2>{t('Prerequisites')}</h2><p>{stage[language].requirements}</p>
         {stage.prerequisites.length > 0 && <ul>{stage.prerequisites.map(key => <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a></li>)}</ul>}
-        {stage.lessons.length > 0 && <><h2>{t('Lessons in this stage')}</h2><ol>{stage.lessons.map(key => <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a>{study.done.includes(key) && <span className="stage-done"> · {t('Completed')}</span>}</li>)}</ol></>}
+        {stage.lessons.length > 0 && <><h2>{t('Lessons in this stage')}</h2><ol>{stage.lessons.map(key => <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a>{study.done.includes(key) && <span className="stage-done"> · {t('Completed')}</span>}
+          {stage.id === 'foundations' && expenseRoute.find(step => step.id === key) && <div className="foundation-step">
+            <p>{expenseRoute.find(step => step.id === key)?.[language]}</p>
+            {expenseRoute.find(step => step.id === key)?.code && <pre>{expenseRoute.find(step => step.id === key)?.code}</pre>}
+          </div>}</li>)}</ol></>}
       </> : <>
         <h1>{t('Curriculum')}</h1>
         <ul>{stages.map(item => <li key={item.id}><a href={'#learn/' + item.id}>{item[language].title}</a></li>)}</ul>
@@ -311,6 +317,8 @@ export default function Home() {
             aria-pressed={study.practiceAgain.includes(lesson.id)} onClick={() => toggle('practiceAgain', lesson.id)}>
             {t(study.practiceAgain.includes(lesson.id) ? 'Saved for practice' : 'Save for practice')}
           </button></div><p>{lesson.task}</p>
+          {lesson.id === 'expense-report' && <ExpensePractice language={language} draft={study.drafts['exercise:expense-report'] ?? ''}
+            update={code => save({ drafts: { ...current.current.drafts, 'exercise:expense-report': code } })} />}
           <details className="reveal"><summary>{t('Show hint')}</summary><p>{lesson.hint}</p></details>
           <details className="reveal"><summary>{t('Show worked solution')}</summary><pre>{lesson.solution}</pre><p>{language === "ru" ? ruLessons[lesson.id].solutionNote : solutionNotes[lesson.id]}</p>{!lesson.terminal && <button className="button secondary" onClick={() => save({ drafts: { ...current.current.drafts, [lesson.id]: lesson.solution } })}>{t('Load solution in editor')}</button>}</details>
         </>} />

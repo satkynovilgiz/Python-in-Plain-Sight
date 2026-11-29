@@ -227,3 +227,7 @@ progress{width:100%;accent-color:var(--green)}
   .playground textarea{order:-1;max-height:48vh}
   .playground .editor-bar{position:relative}
 }
+.foundation-step{margin:4px 0 16px}
+.foundation-step p{margin-bottom:5px;color:var(--muted)}
+.foundation-step pre{margin-bottom:0}
+.expense-practice{margin-block:14px}

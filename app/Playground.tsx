@@ -7,8 +7,8 @@ import { errorHelp, translate, type Language } from '../content/i18n';
 
 type RunResult = { status: 'message' | 'output' | 'traceback'; text: string; raw?: string };
 
-export function Playground({ initial, code, update, input = '', language, predict = false }: {
-  initial: string; code: string; update: (code: string) => void; input?: string; language: Language; predict?: boolean;
+export function Playground({ initial, code, update, input = '', language, predict = false, setup = '', editorLabel }: {
+  initial: string; code: string; update: (code: string) => void; input?: string; language: Language; predict?: boolean; setup?: string; editorLabel?: string;
 }) {
   const t = (key: string) => translate(language, key);
   const [output, setOutput] = useState<RunResult>({ status: 'message', text: '' });
@@ -50,7 +50,7 @@ export function Playground({ initial, code, update, input = '', language, predic
         };
       }
       timer.current = setTimeout(() => stop('The run timed out. Check for a long loop or a slow connection.'), 60000);
-      worker.current.postMessage({ source: code, input, localized: true, capture: predict && predictionOpen });
+      worker.current.postMessage({ source: setup ? setup + '\n' + code : code, input, localized: true, capture: predict && predictionOpen });
     } catch {
       stop('This browser could not start the Python worker.');
     }
@@ -69,7 +69,7 @@ export function Playground({ initial, code, update, input = '', language, predic
       {running && <button type="button" onClick={() => stop('Run stopped.')}><Square size={14} /> {t('Stop')}</button>}
       <button type="button" className="run" disabled={running} onClick={run}><Play size={14} /> {t('Run')}</button>
     </div></div>
-    <textarea aria-label={t('Python code')} spellCheck={false} value={code} style={{ height: Math.max(102, (code.split('\n').length + 1) * 23 + 25) }}
+    <textarea aria-label={editorLabel ?? t('Python code')} spellCheck={false} value={code} style={{ height: Math.max(102, (code.split('\n').length + 1) * 23 + 25) }}
       onChange={event => update(event.target.value)} onKeyDown={event => {
         if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); run(); }
       }} />

@@ -1,4 +1,5 @@
 export const solutionNotes: Record<string, string> = {
+  'expense-report': 'The function adds amounts to a dictionary. The caller sorts the keys and handles the empty case separately.',
   'first-script': 'Each call to print ends a line. The first call writes the name and the second writes the city.',
   notebooks: 'Run the assignment first. The second cell reads width from the kernel and prints 12.',
   variables: 'Multiply the ticket count by the price of one ticket to get 1,350 cents.',

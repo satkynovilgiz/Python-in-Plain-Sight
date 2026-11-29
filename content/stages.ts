@@ -1,6 +1,6 @@
 export const stages = [
   {
-    id: 'foundations', lessons: ['first-script', 'variables', 'strings', 'lists', 'loops', 'collections', 'functions'], prerequisites: [],
+    id: 'foundations', lessons: ['first-script', 'variables', 'strings', 'lists', 'loops', 'collections', 'functions', 'expense-report'], prerequisites: [],
     en: { title: 'Python Foundations', goal: 'Start with a line of output and build a useful program.', requirements: 'No Python experience needed.' },
     ru: { title: 'Основы Python', goal: 'Начните с одной строки вывода и напишите полезную программу.', requirements: 'Можно начинать с нуля.' },
   },
