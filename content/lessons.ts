@@ -2,6 +2,7 @@ import type { Lesson } from './course';
 import { clubCsv, pandasExample, statsExample } from './club-events.ts';
 import { sqlPandasExample, sqlPandasSolution } from './sql-pandas.ts';
 import { experimentOutput, modelExample } from './attendance-model.ts';
+import { multiplicationExample } from './numpy-week.ts';
 import { expenseSolution } from './expense-route.ts';
 
 function lesson(chapter: number, id: string, topic: string, title: string, goal: string, example: string, output: string, explanation: string[], change: string, task: string, hint: string, solution: string, mistake: string, docs: string, options: Partial<Lesson> = {}): Lesson {
@@ -387,7 +388,7 @@ lesson(6,
   "NumPy arrays",
   "What changes when I turn a list into an array?",
   "Count attendance for one week and compare repetition with elementwise multiplication.",
-  "import numpy as np\n\nprint([2, 3] * 2)\nprint((np.array([2, 3], dtype=np.int64) * 2).tolist())",
+  multiplicationExample,
   "[2, 3, 2, 3]\n[4, 6]",
   ["The week has one count for each of seven days. The Python loop adds one count at a time. NumPy’s sum() asks the array to perform the same reduction. Both give 20 people.", "Shape (7,) says there is one axis with seven entries. dtype int64 means each entry is a 64-bit integer. Zero attendance still occupies a day.", "With a list, multiplication by an integer repeats the sequence. With a NumPy array, multiplication scales each value. tolist() makes the two printed formats easy to compare."],
   "Open Predict the output. Write one line for each multiplication, then run both and compare.",

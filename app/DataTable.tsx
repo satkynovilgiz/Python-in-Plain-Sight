@@ -10,7 +10,7 @@ const labels: Record<string, string> = {
 export function DataTable({ title, language, columns, rows }: {
   title: string; language: Language; columns: readonly string[]; rows: readonly (readonly (string | number | null)[])[];
 }) {
-  return <div className="data-table-scroll"><table className="study-table">
+  return <div className="data-table-scroll" role="region" aria-label={title} tabIndex={0}><table className="study-table">
     <caption>{title}</caption>
     <thead><tr>{columns.map(name => <th scope="col" key={name}>{language === 'ru' ? labels[name] ?? name : name}</th>)}</tr></thead>
     <tbody>{rows.map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column}>{

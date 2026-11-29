@@ -110,7 +110,12 @@ export default function Home() {
   const traceback = page === 'notes' && id === 'error' ? tracebacks.find(entry => entry.id === part) : undefined;
   const note = page === 'notes' && id ? lessons.find(l => l.id === id) : undefined;
   const video = videoList.find(v => v.lesson === lesson?.id);
-  const next = lesson ? lessons[lessons.indexOf(lesson) + 1] : undefined;
+  const expenseStep = lesson ? expenseRoute.find(step => step.id === lesson.id) : undefined;
+  const stageLessons = lesson ? stages.find(item => item.lessons.includes(lesson.id))?.lessons : undefined;
+  const stageNext = lesson && stageLessons ? stageLessons[stageLessons.indexOf(lesson.id) + 1] : undefined;
+  const next = stageNext ? lessons.find(candidate => candidate.id === stageNext)
+    : lesson?.id === 'expense-report' ? lessons.find(candidate => candidate.id === 'problem-solving')
+    : lesson ? lessons[lessons.indexOf(lesson) + 1] : undefined;
 
   useEffect(() => {
     const previousRestoration = history.scrollRestoration;
@@ -277,11 +282,11 @@ export default function Home() {
         <h2>{t('Prerequisites')}</h2><p>{stage[language].requirements}</p>
         {stage.prerequisites.length > 0 && <ul>{stage.prerequisites.map(key => <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a></li>)}</ul>}
         {stage.id === 'machine-learning' && <p><a href="#project/capstone">{language === 'ru' ? 'Итоговый проект' : 'Capstone project'}</a></p>}
-        {stage.lessons.length > 0 && <><h2>{t('Lessons in this stage')}</h2><ol>{stage.lessons.map(key => <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a>{study.done.includes(key) && <span className="stage-done"> · {t('Completed')}</span>}
-          {stage.id === 'foundations' && expenseRoute.find(step => step.id === key) && <div className="foundation-step">
-            <p>{expenseRoute.find(step => step.id === key)?.[language]}</p>
-            {expenseRoute.find(step => step.id === key)?.code && <pre>{expenseRoute.find(step => step.id === key)?.code}</pre>}
-          </div>}</li>)}</ol></>}
+        {stage.lessons.length > 0 && <><h2>{t('Lessons in this stage')}</h2><ol>{stage.lessons.map(key => {
+          const step = stage.id === 'foundations' ? expenseRoute.find(item => item.id === key) : undefined;
+          return <li key={key}><a href={lessonURL(key)}>{lessons.find(l => l.id === key)?.title}</a>{study.done.includes(key) && <span className="stage-done"> · {t('Completed')}</span>}
+            {step && <div className="foundation-step"><p>{step[language]}</p>{step.code && <pre>{step.code}</pre>}</div>}</li>;
+        })}</ol></>}
       </> : <>
         <h1>{t('Curriculum')}</h1>
         <ul>{stages.map(item => <li key={item.id}><a href={'#learn/' + item.id}>{item[language].title}</a></li>)}</ul>
@@ -313,6 +318,10 @@ export default function Home() {
             {lesson.id === 'iterators' && <GeneratorPicture language={language} />}
             <h3>{t('Expected output')}</h3><pre>{lesson.output}</pre>
           </>}
+          {expenseStep?.code && <div className="foundation-step">
+            <h3>{language === 'ru' ? 'Шаг к отчёту о расходах' : 'A step toward the expense report'}</h3>
+            <p>{expenseStep[language]}</p><pre>{expenseStep.code}</pre>
+          </div>}
         </>} explanation={<>{lesson.explanation.map((line, i) => <p key={i}>{line}</p>)}<p className="callout"><strong>{t('Common mistake.')}</strong> {lesson.mistake}</p><a href={lesson.docs} target="_blank" rel="noreferrer">{t('Read the official documentation')}</a>
           {projectConnections.filter(connection => connection.lesson === lesson.id).map(connection =>
             <p className="project-revisit" key={connection.anchor}><a href={`#project/${connection.project}/${connection.anchor}`}>

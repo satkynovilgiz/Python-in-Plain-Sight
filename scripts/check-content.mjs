@@ -9,6 +9,8 @@ import { ruLessons } from '../content/ru-lessons.ts';
 import { ruProjects } from '../content/ru-projects.ts';
 import { ruVideos } from '../content/ru-videos.ts';
 import { solutionNotes } from '../content/solution-notes.ts';
+import { stages } from '../content/stages.ts';
+import { deeper } from '../content/deeper.ts';
 import { tracebacks } from '../content/tracebacks.ts';
 
 const errors = [];
@@ -19,6 +21,7 @@ const projectIds = new Set(projects.map(project => project.id));
 const videoLessonIds = new Set(videos.map(video => video.lesson));
 const traceIds = new Set(tracebacks.map(entry => entry.id));
 const anchors = new Set();
+const stageIds = new Set(stages.map(stage => stage.id));
 
 function text(value, field, russian = false) {
   require(typeof value === 'string' && value.trim() && (!russian || /[а-яё]/i.test(value)), field,
@@ -101,6 +104,21 @@ for (const entry of projectConnections) {
   }
 }
 
+require(stageIds.size === stages.length, 'learning stages', 'duplicate stage IDs');
+for (const stage of stages) {
+  for (const list of ['lessons', 'prerequisites']) for (const id of stage[list]) {
+    require(lessonIds.has(id), 'stage ' + stage.id + '.' + list, 'unknown lesson ' + id);
+  }
+  for (const language of ['en', 'ru']) for (const key of ['title', 'goal', 'requirements']) {
+    text(stage[language][key], 'stage ' + stage.id + '.' + language + '.' + key, language === 'ru');
+  }
+}
+for (const [id, entry] of Object.entries(deeper)) {
+  require(lessonIds.has(id), 'deeper note ' + id, 'unknown lesson');
+  text(entry.en, 'deeper note ' + id + '.en');
+  text(entry.ru, 'deeper note ' + id + '.ru', true);
+}
+download('data/club-events.csv', 'pandas lab');
 for (const video of videos) {
   require(lessonIds.has(video.lesson), `video ${video.code}.lesson`, `unknown lesson ${video.lesson}`);
   for (const key of ['watch', 'try']) text(ruVideos[video.lesson]?.[key], `video ${video.lesson}.ru.${key}`, true);
@@ -117,7 +135,8 @@ for (const match of page.matchAll(/href="#([^"]+)"/g)) {
   const index = ['learn', 'tutorials', 'notes', 'projects'].includes(route) && !id;
   const lesson = route === 'lesson' && lessonIds.has(id) && (!part || Object.hasOwn(sections, part));
   const project = route === 'project' && projectIds.has(id) && (!part || anchors.has(id + '/' + part));
-  require(index || lesson || project, `literal link #${match[1]}`, 'unknown target');
+  const stage = route === 'learn' && stageIds.has(id) && !part;
+  require(index || lesson || project || stage, `literal link #${match[1]}`, 'unknown target');
 }
 
 if (errors.length) {

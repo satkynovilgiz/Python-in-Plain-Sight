@@ -33,12 +33,12 @@ def compare(events):
 def save_chart(results, path):
     fig, axis = plt.subplots(figsize=(7, 4))
     for column, label, style in [
-        ("attendance", "Actual", "o-"),
-        ("baseline", "Training-mean baseline", "s--"),
-        ("regression", "Regression", "^--"),
+        ("attendance", "Actual / Факт", "o-"),
+        ("baseline", "Baseline / Базовый прогноз", "s--"),
+        ("regression", "Regression / Регрессия", "^--"),
     ]:
         axis.plot(results["date"], results[column], style, label=label)
-    axis.set(xlabel="Held-out meeting date", ylabel="Attendance, people", ylim=(0, None))
+    axis.set(xlabel="Test meeting date / Дата встречи", ylabel="Attendance, people / Посещаемость, чел.", ylim=(0, None))
     axis.legend()
     fig.tight_layout()
     fig.savefig(path, dpi=130)

@@ -35,3 +35,18 @@ npm run test:browser
 ```
 
 The browser tests start and stop a production server on port 3210. They use isolated browser storage and a sample note and draft.
+
+### Data lessons and capstone
+
+NumPy, pandas, and SQLite examples use the site’s Python worker. The first run downloads the required packages. The capstone notebook and plotting script run locally from their download folder.
+
+To reproduce the local data and notebook checks:
+
+```sh
+python3 -m venv /tmp/pips-data-lab
+/tmp/pips-data-lab/bin/python -m pip install -r public/projects/capstone/requirements.txt
+PIPS_DATA_PYTHON=/tmp/pips-data-lab/bin/python npm run test:data
+/tmp/pips-data-lab/bin/python tests/verify_capstone.py
+```
+
+The data checks compare actual library output with the lessons. The capstone check runs both downloaded scripts and notebooks, then checks the cleaned data, chronological holdout, errors, chart, and recommendation.

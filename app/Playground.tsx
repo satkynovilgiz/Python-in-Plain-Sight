@@ -16,6 +16,7 @@ export function Playground({ initial, code, update, input = '', language, predic
   const [prediction, setPrediction] = useState('');
   const [guess, setGuess] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  const runScroll = useRef(0);
   const resultPanel = useRef<HTMLDivElement>(null);
   const playground = useRef<HTMLDivElement>(null);
   const worker = useRef<Worker | null>(null);
@@ -33,6 +34,7 @@ export function Playground({ initial, code, update, input = '', language, predic
   }
   function run() {
     if (running) return;
+    runScroll.current = window.scrollY;
     setGuess(predict && predictionOpen ? prediction : null);
     setRunning(true);
     setOutput({ status: 'message', text: worker.current ? 'Running Python…' : 'Loading Python…' });
@@ -44,9 +46,13 @@ export function Playground({ initial, code, update, input = '', language, predic
           clearTimeout(timer.current);
           setOutput(data);
           setRunning(false);
-          if (matchMedia('(max-width: 650px)').matches && playground.current?.contains(document.activeElement)) {
-            requestAnimationFrame(() => resultPanel.current?.scrollIntoView({ block: 'nearest' }));
-          }
+          requestAnimationFrame(() => {
+            const focus = document.activeElement;
+            if (Math.abs(window.scrollY - runScroll.current) < 90 &&
+                (focus === document.body || playground.current?.contains(focus))) {
+              resultPanel.current?.scrollIntoView({ block: 'nearest' });
+            }
+          });
         };
       }
       timer.current = setTimeout(() => stop('The run timed out. Check for a long loop or a slow connection.'), 60000);

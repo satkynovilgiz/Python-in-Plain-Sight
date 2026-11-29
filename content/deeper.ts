@@ -1,4 +1,8 @@
 export const deeper: Record<string, { en: string; ru: string }> = {
+  'expense-report': {
+    en: 'If refunds are negative amounts, should a category with a net total of zero still appear? Add a test that captures your decision.',
+    ru: 'Если возвраты записаны отрицательными суммами, нужно ли показывать категорию с итогом ноль? Добавьте проверку для выбранного правила.',
+  },
   lists: {
     en: 'A slice makes a new list that contains references to the same objects. What would happen if an item were itself a list and you appended to that inner list?',
     ru: 'Срез создаёт новый список со ссылками на те же объекты. Что произойдёт, если один элемент — тоже список и вы добавите значение во внутренний список?',
