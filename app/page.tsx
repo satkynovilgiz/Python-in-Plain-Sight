@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Bookmark, Check, ChevronRight, Code2, FolderOpen, Search, Terminal, X } from 'lucide-react';
 import { chapters, first, sections, videos, type Lesson, type Video } from '../content/course';
 import { rest } from '../content/lessons';
+import { tracebacks } from '../content/tracebacks';
 import { projects } from '../content/projects';
 import { projectWalkthroughs } from '../content/project-walkthroughs';
 import { Playground } from './Playground';
@@ -108,6 +109,7 @@ export default function Home() {
   const [page, id, part, mode] = route.split('/');
   const lesson = page === 'lesson' ? lessons.find(l => l.id === id) : undefined;
   const project = page === 'project' ? projectList.find(p => p.id === id) : undefined;
+  const traceback = page === 'notes' && id === 'error' ? tracebacks.find(entry => entry.id === part) : undefined;
   const note = page === 'notes' && id ? lessons.find(l => l.id === id) : undefined;
   const video = videoList.find(v => v.lesson === lesson?.id);
   const next = lesson ? lessons[lessons.indexOf(lesson) + 1] : undefined;
@@ -224,6 +226,10 @@ export default function Home() {
     [item.topic, item.title, item.goal, item.aliases, item.mistake, ...item.explanation]).concat(l.example, study.notes['note:' + l.id] ?? '', study.notes['lesson:' + l.id] ?? '').join(' ');
   const searchLessons = lessons.filter((l, index) => matches(lessonText(l, index), query))
     .sort((a, b) => Number(matches(lessonAliases(b.id), query)) - Number(matches(lessonAliases(a.id), query)));
+  const errorURL = (id: string) => '#notes/error/' + id;
+  const findTracebacks = (words: string) => tracebacks.filter(entry => matches([entry.id, entry.error, entry.aliases, entry.en, entry.ru].join(' '), words));
+  const searchErrors = findTracebacks(query);
+  const noteErrors = findTracebacks(noteQuery);
   const matchingNotes = lessons.filter((l, index) => matches(lessonText(l, index), noteQuery));
   const searchProjects = projectList.filter((p, index) => matches([projects[index], translatedProjects[index]].flatMap(item => [item.title, item.summary, ...item.steps.flat()]).join(' '), query));
   const searchVideos = videoList.filter(v => matches([v.title, 'David J Malan Harvard', v.level, t(v.level), lessons.find(l => l.id === v.lesson)?.topic].join(' '), query));
@@ -310,11 +316,22 @@ export default function Home() {
     </main>}
 
     {page === 'notes' && <main className="container inner-page narrow">
-      {note ? <><a href="#notes">{t('All notes')}</a><h1>{note.topic}</h1><p className="lede">{note.goal}</p>{note.explanation.slice(0, note.id === 'join' ? 3 : 1).map((line, i) => <p key={i}>{line}</p>)}{note.terminal ? <pre>{note.example}</pre> : editor(note)}<p><strong>{t('Common mistake.')}</strong> {note.mistake}</p><a href={lookup(note.id)}>{t('Read the lesson')}</a><h2>{t('Personal note')}</h2>{personal('note:' + note.id)}</> : <>
+      {traceback ? <>
+        <a href="#notes">{t('All notes')}</a><h1>{traceback.id}</h1>
+        <h2>{t('Last line of the traceback')}</h2><pre lang="en">{traceback.error}</pre>
+        <p>{traceback[language]}</p>
+        <h2>{t('Repair the example')}</h2>
+        <Playground key={traceback.id} language={language} initial={traceback.code} code={study.drafts['traceback:' + traceback.id] ?? traceback.code}
+          update={code => save({ drafts: { ...current.current.drafts, ['traceback:' + traceback.id]: code } })} />
+        <details className="reveal"><summary>{t('Show a minimal fix')}</summary><pre>{traceback.fix}</pre><p>{t('Expected output')} <code>{traceback.result}</code></p></details>
+      </> : note ? <><a href="#notes">{t('All notes')}</a><h1>{note.topic}</h1><p className="lede">{note.goal}</p>{note.explanation.slice(0, note.id === 'join' ? 3 : 1).map((line, i) => <p key={i}>{line}</p>)}{note.terminal ? <pre>{note.example}</pre> : editor(note)}<p><strong>{t('Common mistake.')}</strong> {note.mistake}</p><a href={lookup(note.id)}>{t('Read the lesson')}</a><h2>{t('Personal note')}</h2>{personal('note:' + note.id)}</> : <>
         <h1>{t('Notes')}</h1><p className="lede">{t('Look up a Python concept or a question you remember asking.')}</p>
         <label className="input-label">{t('Search notebook')}<input value={noteQuery} onChange={e => setNoteQuery(e.target.value)} placeholder={t('combine list into text')} /></label>
         {matchingNotes.map(l => <article className="list-item" key={l.id}><h2><a href={notebookURL(l.id)}>{l.topic}</a></h2><p>{l.goal}</p></article>)}
-        {!matchingNotes.length && <p>{t('No notes match that search.')}</p>}
+        {noteErrors.length > 0 && <section><h2>{t('Traceback notebook')}</h2>{noteErrors.map(entry =>
+          <article className="list-item" key={entry.id}><h3><a href={errorURL(entry.id)}>{entry.id}</a></h3><p>{entry[language]}</p></article>
+        )}</section>}
+        {!matchingNotes.length && !noteErrors.length && <p>{t('No notes match that search.')}</p>}
       </>}
     </main>}
 
@@ -353,14 +370,14 @@ export default function Home() {
 
     <dialog ref={dialog} className="search-dialog" aria-label={t('Search lessons and notes')} onClose={() => setSearch(false)} onClick={e => { if (e.target === e.currentTarget) setSearch(false); }}>
       <div className="search-field"><Search size={18} /><input aria-label={t('Search lessons and notes')} autoFocus placeholder={t('Search lessons and notes')} value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => {
-        if (e.key === 'Enter' && query.trim() && searchLessons[0]) {
-          location.hash = lookup(searchLessons[0].id); setSearch(false);
+        if (e.key === 'Enter' && query.trim() && (searchErrors[0] || searchLessons[0])) {
+          location.hash = searchErrors[0] ? errorURL(searchErrors[0].id) : lookup(searchLessons[0].id); setSearch(false);
         }
       }} /><button aria-label={t('Close search')} onClick={() => setSearch(false)}><X size={19} /></button></div>
-      <div className="search-results">{searchLessons.map(l => <div key={l.id}><a href={lookup(l.id)} onClick={() => setSearch(false)}>{l.title}</a><a href={notebookURL(l.id)} onClick={() => setSearch(false)}>{t('Notes')} · {l.topic}</a></div>)}
+      <div className="search-results">{searchErrors.map(entry => <div key={entry.id}><a href={errorURL(entry.id)} onClick={() => setSearch(false)}>{entry.id}</a></div>)}{searchLessons.map(l => <div key={l.id}><a href={lookup(l.id)} onClick={() => setSearch(false)}>{l.title}</a><a href={notebookURL(l.id)} onClick={() => setSearch(false)}>{t('Notes')} · {l.topic}</a></div>)}
       {searchProjects.map(p => <div key={p.id}><a href={'#project/' + p.id} onClick={() => setSearch(false)}>{p.title}</a></div>)}
       {searchVideos.map(v => <div key={v.code}><a href={lessonURL(v.lesson, 'watch') + '/lookup'} onClick={() => setSearch(false)}>{v.title}</a></div>)}
-      {!searchLessons.length && !searchProjects.length && !searchVideos.length && <p>{t('No matches found.')}</p>}</div>
+      {!searchLessons.length && !searchProjects.length && !searchVideos.length && !searchErrors.length && <p>{t('No matches found.')}</p>}</div>
     </dialog>
   </>;
 }

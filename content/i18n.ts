@@ -61,6 +61,10 @@ export const ruInterface: Record<string, string> = {
   'Run stopped.': 'Выполнение остановлено.',
   'Python could not load. Check your connection and try again.': 'Не удалось загрузить Python. Проверьте подключение и попробуйте снова.',
   'Finished without printed output.': 'Код выполнен. Ничего не выведено.',
+  'Traceback notebook': 'Тетрадь ошибок Python',
+  'Last line of the traceback': 'Последняя строка сообщения об ошибке',
+  'Repair the example': 'Исправьте пример',
+  'Show a minimal fix': 'Показать минимальное исправление',
   'Try it in the editor': 'Попробовать в редакторе',
 };
 
