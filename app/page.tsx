@@ -7,6 +7,7 @@ import { rest } from '../content/lessons';
 import { projects } from '../content/projects';
 import { projectWalkthroughs } from '../content/project-walkthroughs';
 import { Playground } from './Playground';
+import { ReturnPicture } from './ReturnPicture';
 import { JoinPicture } from './JoinPicture';
 import { IndexPicture } from './IndexPicture';
 import { CopyPicture, CsvPicture, LoopPicture } from './StudyPictures';
@@ -281,6 +282,7 @@ export default function Home() {
             {lesson.id === 'join' && <><JoinPicture language={language} draft={study.drafts[lesson.id] ?? lesson.example} /><p><a href={lessonURL(lesson.id, 'practice') + (mode === 'lookup' ? '/lookup' : '')}>{t('Try it in the editor')}</a></p></>}
             {lesson.id === 'lists' && <IndexPicture language={language} />}
             {lesson.id === 'copying' && <CopyPicture language={language} />}
+            {lesson.id === 'functions' && <ReturnPicture language={language} />}
             <h3>{t('Expected output')}</h3><pre>{lesson.output}</pre>
           </>}
         </section>
