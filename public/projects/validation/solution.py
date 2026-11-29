@@ -1,5 +1,7 @@
 import json
 import sys
+from itertools import combinations
+from pathlib import Path
 
 
 def validate(line):
@@ -33,12 +35,32 @@ def split_records(source, accepted, rejected):
     return good, bad
 
 
-if __name__ == "__main__":
-    source_path, accepted_path, rejected_path = sys.argv[1:]
+def check_distinct_paths(source, accepted, rejected):
+    paths = (("source", source), ("accepted output", accepted), ("rejected output", rejected))
+    for (first_name, first), (second_name, second) in combinations(paths, 2):
+        same_file = first.resolve() == second.resolve()
+        if not same_file and first.exists() and second.exists():
+            same_file = first.samefile(second)
+        if same_file:
+            raise ValueError(f"The {first_name} and {second_name} refer to the same file. Choose separate paths.")
+
+
+def main():
+    if len(sys.argv) != 4:
+        raise SystemExit("Usage: python3 solution.py SOURCE ACCEPTED REJECTED")
+    source_path, accepted_path, rejected_path = map(Path, sys.argv[1:])
+    try:
+        check_distinct_paths(source_path, accepted_path, rejected_path)
+    except (ValueError, OSError, RuntimeError) as error:
+        raise SystemExit(f"Cannot use these paths: {error}") from None
     with (
-        open(source_path, encoding="utf-8") as source,
-        open(accepted_path, "w", encoding="utf-8") as accepted,
-        open(rejected_path, "w", encoding="utf-8") as rejected,
+        source_path.open(encoding="utf-8") as source,
+        accepted_path.open("w", encoding="utf-8") as accepted,
+        rejected_path.open("w", encoding="utf-8") as rejected,
     ):
         good, bad = split_records(source, accepted, rejected)
     print(f"Valid: {good} | Rejected: {bad}")
+
+
+if __name__ == "__main__":
+    main()
