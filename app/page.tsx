@@ -5,6 +5,7 @@ import { BookOpen, Bookmark, Check, ChevronRight, Code2, FolderOpen, Search, Ter
 import { chapters, first, sections, videos, type Lesson, type Video } from '../content/course';
 import { rest } from '../content/lessons';
 import { projects } from '../content/projects';
+import { projectWalkthroughs } from '../content/project-walkthroughs';
 import { Playground } from './Playground';
 import { JoinPicture } from './JoinPicture';
 import { IndexPicture } from './IndexPicture';
@@ -328,6 +329,11 @@ export default function Home() {
       {project.id === 'attendance' && <CsvPicture language={language} />}
       <h2>{t('Milestones')}</h2><ol className="project-steps">{project.steps.map(([action, result]) => <li key={action}><p>{action}</p><p><strong>{t('Check.')}</strong> {result}</p></li>)}</ol>
       <h2>{t('Expected result')}</h2><pre>{project.output}</pre>
+      {projectWalkthroughs.filter(example => example.project === project.id).map(example => <section id={example.id} key={example.id}>
+        <h2>{example[language].title}</h2><p>{example[language].explanation}</p>
+        <ul>{example.files.map(file => <li key={file}><a download href={'/projects/' + project.id + '/' + file}>{file}</a></li>)}</ul>
+        <pre>{example.commands}</pre><pre>{example.output}</pre><p>{example[language].result}</p>
+      </section>)}
       <details className="reveal"><summary>{t('Reveal reference solution')}</summary><p><a download href={'/projects/' + project.id + '/solution.py'}>{t('Download solution.py')}</a></p><pre>{project.commands.replaceAll('starter.py', 'solution.py')}</pre>{project.id === 'spending' && <><p><a download href="/projects/spending/test_report.py">{t('Download test_report.py')}</a></p><pre>python3 -m unittest test_report</pre></>}</details>
     </main>}
 
